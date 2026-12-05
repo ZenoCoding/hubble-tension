@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hubble Tension — Day IV: New Physics?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03050a;
+    --ivory: #f5f1e8;
+    --silver: #b6bdc9;
+    --dim: #838c9e;
+    --hair: rgba(245, 241, 232, 0.16);
+    --hair-hi: rgba(245, 241, 232, 0.36);
+    --gold: #e8c27a;
+    --cerulean: #82c6e2;
+    --violet: #b69ef5;
+    --rose: #e06d7a;
+    --display: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --sans: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--void); color: var(--ivory);
+    font-family: var(--sans); font-weight: 300;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  #cosmosBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .atmosphere {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 52% at 75% 22%, rgba(72, 54, 128, 0.20), transparent 68%),
+      radial-gradient(ellipse 50% 42% at 22% 82%, rgba(36, 72, 118, 0.16), transparent 68%),
+      radial-gradient(circle at 50% 50%, transparent 50%, rgba(1, 2, 5, 0.78) 100%);
+  }
+  .deck { position: relative; z-index: 2; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(28px, 4.5vh, 52px) clamp(32px, 6vw, 88px) clamp(36px, 5vh, 58px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  h1 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(3.2rem, 7vw, 6.2rem); line-height: 1.04; letter-spacing: -0.025em; text-align: center;
+  }
+  h2 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(1.9rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -0.015em;
+    text-align: center; margin-bottom: clamp(18px, 3vh, 34px);
+  }
+  .sub-tag {
+    font-family: var(--display); font-weight: 300; font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+    color: var(--violet); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .gold { color: var(--gold); }
+  .cerulean { color: var(--cerulean); }
+  .violet { color: var(--violet); }
+  .rose { color: var(--rose); }
+  .mono { font-family: var(--mono); }
+  .display { font-family: var(--display); font-weight: 200; letter-spacing: -0.015em; }
+  .astrolabe { position: absolute; width: min(68vh, 600px); height: min(68vh, 600px); pointer-events: none; opacity: 0.34; }
+  .cols-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: clamp(24px, 4vw, 64px); width: min(980px, 100%); text-align: center;
+  }
+  .hud {
+    position: fixed; right: 28px; bottom: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em;
+    color: var(--dim); opacity: 0.38; transition: opacity 0.25s ease;
+  }
+  .hud:hover { opacity: 1; }
+  .hud-btn {
+    background: none; border: none; color: inherit; font-family: inherit;
+    font-size: inherit; letter-spacing: inherit; cursor: pointer; padding: 2px 4px;
+  }
+  .hud-btn:hover { color: var(--ivory); }
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 1.5px;
+    background: linear-gradient(90deg, var(--violet), var(--gold));
+    opacity: 0.65; transition: width 0.4s ease; z-index: 30;
+  }
+  .notes-drawer {
+    position: fixed; left: 28px; bottom: 20px; width: min(460px, calc(100vw - 180px));
+    background: rgba(5, 8, 16, 0.94); border: 1px solid var(--hair-hi);
+    backdrop-filter: blur(12px); padding: 16px 20px; z-index: 40; display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-head {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--violet); margin-bottom: 6px;
+  }
+  .notes-drawer p { font-size: 0.86rem; color: var(--ivory); line-height: 1.55; }
+  @media (max-width: 700px) { .cols-3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<canvas id="cosmosBg"></canvas>
+<div class="atmosphere"></div>
+
+<div class="deck">
+
+  <!-- ==================== SLIDE 1: TITLE ==================== -->
+  <section class="slide active" data-notes="2 min: Final day. Suppose both the local ladder and the CMB are right. Then our model universe—ΛCDM—is missing something. Where could new physics enter?">
+    <svg class="astrolabe" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="250" r="236" fill="none" stroke="rgba(245,241,232,0.14)" stroke-width="0.7"/>
+      <circle cx="250" cy="250" r="184" fill="none" stroke="rgba(182,158,245,0.22)" stroke-width="0.7" stroke-dasharray="2 6"/>
+      <ellipse cx="250" cy="250" rx="236" ry="78" fill="none" stroke="rgba(245,241,232,0.09)" stroke-width="0.7" transform="rotate(-22 250 250)"/>
+    </svg>
+    <h1>New Physics?</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--violet), transparent); margin:24px 0 20px;"></div>
+    <div class="sub-tag">Day IV &middot; Modifying &Lambda;CDM</div>
+  </section>
+
+  <!-- ==================== SLIDE 2: COSMIC INGREDIENTS ==================== -->
+  <section class="slide" data-notes="4 min: Tie back to their model-universes unit without equations! In Friedmann's universe, the ingredients dictate how expansion H(t) evolves: Dark Energy (69%) accelerates expansion, Dark Matter (26%) and Ordinary Atoms (5%) slow it down via gravity. Changing the recipe changes H0.">
+    <h2>The Standard Recipe (&Lambda;CDM)</h2>
+    <svg viewBox="0 0 820 170" style="width:min(840px, 100%); height:auto; display:block;">
+      <!-- Proportional bar: 69% (510px), 26% (192px), 5% (38px) = 740px total from x=40 to x=780 -->
+      <rect x="40" y="54" width="510" height="46" fill="rgba(182,158,245,0.28)" stroke="#b69ef5" stroke-width="1.4"/>
+      <rect x="550" y="54" width="192" height="46" fill="rgba(130,198,226,0.28)" stroke="#82c6e2" stroke-width="1.4"/>
+      <rect x="742" y="54" width="38" height="46" fill="rgba(232,194,122,0.45)" stroke="#e8c27a" stroke-width="1.4"/>
+
+      <text x="295" y="83" fill="#f5f1e8" font-size="16" text-anchor="middle" font-family="Outfit, sans-serif">69% Dark Energy</text>
+      <text x="646" y="83" fill="#f5f1e8" font-size="15" text-anchor="middle" font-family="Outfit, sans-serif">26% Dark Matter</text>
+      <text x="761" y="40" fill="#e8c27a" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace">5%</text>
+      <text x="761" y="128" fill="#e8c27a" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">ATOMS</text>
+      <text x="295" y="128" fill="#b69ef5" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">ACCELERATES EXPANSION</text>
+      <text x="646" y="128" fill="#82c6e2" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">SLOWS EXPANSION</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 3: TWO ERAS TO MODIFY ==================== -->
+  <section class="slide" data-notes="3 min: There are only two eras where new physics can change the inferred H0: Late-Time (altering expansion between recombination and today) or Early-Time (altering the universe BEFORE recombination so the sound horizon r_s shrinks).">
+    <h2>Two Places to Change the Model</h2>
+    <svg viewBox="0 0 860 190" style="width:min(880px, 100%); height:auto; display:block;">
+      <line x1="60" y1="100" x2="800" y2="100" stroke="rgba(245,241,232,0.34)" stroke-width="1.4"/>
+      <!-- Early window -->
+      <rect x="60" y="64" width="210" height="72" fill="rgba(182,158,245,0.12)" stroke="#b69ef5" stroke-dasharray="4 5"/>
+      <text x="165" y="48" fill="#b69ef5" font-size="13.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">EARLY-TIME</text>
+      <text x="165" y="105" fill="#f5f1e8" font-size="15" text-anchor="middle" font-family="Outfit, sans-serif">Shrink rₛ</text>
+
+      <!-- Late window -->
+      <rect x="290" y="64" width="510" height="72" fill="rgba(232,194,122,0.08)" stroke="#e8c27a" stroke-dasharray="4 5"/>
+      <text x="545" y="48" fill="#e8c27a" font-size="13.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">LATE-TIME</text>
+      <text x="545" y="105" fill="#f5f1e8" font-size="15" text-anchor="middle" font-family="Outfit, sans-serif">Bend Late Expansion</text>
+
+      <!-- Milestones -->
+      <circle cx="60" cy="100" r="4.5" fill="#fffdf8"/>
+      <circle cx="280" cy="100" r="5" fill="#82c6e2"/>
+      <circle cx="800" cy="100" r="5" fill="#e8c27a"/>
+      <text x="60" y="164" fill="#b6bdc9" font-size="12" font-family="IBM Plex Mono, monospace">BIG BANG</text>
+      <text x="280" y="164" fill="#82c6e2" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">CMB (380 kyr)</text>
+      <text x="800" y="164" fill="#e8c27a" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">TODAY (13.8 Gyr)</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 4: WHY LATE-TIME FIXES STRUGGLE ==================== -->
+  <section class="slide" data-notes="5 min: Why can't we just make Dark Energy stronger recently to boost H0 from 67 to 73? Because Type Ia supernovae and BAO galaxy surveys already map the late-time expansion curve tightly! Trying to suddenly bend the curve up right at z=0 breaks the BAO + SNe data.">
+    <h2>Why Late-Time Fixes Struggle</h2>
+    <svg viewBox="0 0 760 340" style="width:min(780px, 100%); max-height:66vh; height:auto; display:block;">
+      <!-- Axes: Redshift z (today=0 on right, past=2 on left? Let's put z=0 on left → z=2 on right for clarity) -->
+      <line x1="74" y1="276" x2="700" y2="276" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="74" y1="30" x2="74" y2="276" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <!-- ΛCDM curve (67.4 at z=0) -->
+      <path d="M 74 224 Q 320 182 680 62" fill="none" stroke="#82c6e2" stroke-width="2.2"/>
+      <!-- Attempted sudden late-time bend up to 73.0 at z=0 -->
+      <path d="M 74 176 Q 150 202 270 184 Q 440 144 680 62" fill="none" stroke="#e06d7a" stroke-dasharray="5 5" stroke-width="2"/>
+      <!-- BAO + SNe data points pinning down the curve -->
+      <circle cx="160" cy="209" r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+      <circle cx="265" cy="186" r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+      <circle cx="390" cy="154" r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+      <circle cx="520" cy="114" r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+      <circle cx="635" cy="78"  r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+
+      <text x="90" y="168" fill="#e06d7a" font-size="13" font-family="IBM Plex Mono, monospace">73.0 (SHARP BEND)</text>
+      <text x="90" y="246" fill="#82c6e2" font-size="13" font-family="IBM Plex Mono, monospace">67.4 (&Lambda;CDM)</text>
+      <text x="480" y="166" fill="#e8c27a" font-size="12.5" font-family="IBM Plex Mono, monospace">PINNED BY BAO + SNe Ia</text>
+
+      <text x="74"  y="302" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">TODAY (z=0)</text>
+      <text x="680" y="302" fill="#b6bdc9" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">PAST (z=2)</text>
+      <text x="26"  y="153" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 26 153)">EXPANSION RATE H(z)</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 5: EARLY DARK ENERGY ==================== -->
+  <section class="slide" data-notes="5 min: The leading theoretical idea is Early Dark Energy (EDE): a brief extra burst of energy right before recombination that quickly fades away. Faster expansion before 380,000 years gives sound waves less time to travel → smaller sound horizon r_s → Planck's fixed 1° angle implies H0 ≈ 72–73 without breaking late-time BAO!">
+    <h2>Early Dark Energy</h2>
+    <svg viewBox="0 0 780 280" style="width:min(800px, 100%); max-height:60vh; height:auto; display:block;">
+      <defs>
+        <linearGradient id="edeBump" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b69ef5" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#b69ef5" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <line x1="60" y1="226" x2="720" y2="226" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <!-- Brief EDE pulse right before recombination -->
+      <path d="M 110 226 Q 230 226 276 76 Q 318 226 420 226 Z" fill="url(#edeBump)"/>
+      <path d="M 110 226 Q 230 226 276 76 Q 318 226 420 226" fill="none" stroke="#b69ef5" stroke-width="2.4"/>
+      <!-- Recombination marker -->
+      <line x1="335" y1="36" x2="335" y2="226" stroke="#82c6e2" stroke-dasharray="4 5" stroke-width="1.4"/>
+      <text x="350" y="56" fill="#82c6e2" font-size="12.5" font-family="IBM Plex Mono, monospace">RECOMBINATION</text>
+      <text x="276" y="60" fill="#b69ef5" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace">~10% ENERGY PULSE</text>
+      <text x="60"  y="254" fill="#838c9e" font-size="12" font-family="IBM Plex Mono, monospace">EARLY</text>
+      <text x="720" y="254" fill="#838c9e" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">TODAY</text>
+    </svg>
+    <div class="mono violet" style="font-size:0.86rem; letter-spacing:0.14em; margin-top:10px;">FASTER EARLY EXPANSION &rarr; SMALLER r<sub>s</sub> &rarr; HIGHER H<sub>0</sub></div>
+  </section>
+
+  <!-- ==================== SLIDE 6: THE CATCH ==================== -->
+  <section class="slide" data-notes="4 min: Why hasn't Early Dark Energy won a Nobel Prize yet? Three reasons: (1) it slightly worsens the fit to the fine-scale CMB damping tail, (2) it increases predicted matter clumping (S8), slightly clashing with galaxy-lensing surveys, and (3) why would a new energy field conveniently turn on right before recombination? No clean winner yet.">
+    <h2>The Catch</h2>
+    <div class="cols-3" style="margin-top:20px;">
+      <div>
+        <div class="display rose" style="font-size:clamp(2.2rem, 3.6vw, 3.2rem); margin-bottom:10px;">Fine CMB</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">DAMPING TAIL TENSION</div>
+      </div>
+      <div>
+        <div class="display rose" style="font-size:clamp(2.2rem, 3.6vw, 3.2rem); margin-bottom:10px;">Clumping</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">MORE STRUCTURE (S₈)</div>
+      </div>
+      <div>
+        <div class="display rose" style="font-size:clamp(2.2rem, 3.6vw, 3.2rem); margin-bottom:10px;">Timing</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">WHY AT 380 kyr?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7: FUTURE TIEBREAKERS ==================== -->
+  <section class="slide" data-notes="4 min: How will this be settled in the next 5–10 years? (1) Standard Sirens: colliding neutron stars emit gravitational waves whose amplitude directly gives distance with ZERO distance ladder; (2) JWST & Roman tightening TRGB/Cepheid cross-checks; (3) Euclid & next-gen CMB experiments testing early-universe damping tails.">
+    <h2>The Tiebreakers</h2>
+    <div class="cols-3" style="margin-top:20px;">
+      <div>
+        <div class="display gold" style="font-size:clamp(2rem, 3.4vw, 3rem); margin-bottom:10px;">Standard Sirens</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">GRAVITATIONAL WAVES</div>
+      </div>
+      <div>
+        <div class="display cerulean" style="font-size:clamp(2rem, 3.4vw, 3rem); margin-bottom:10px;">JWST &amp; Roman</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">LOCAL CROSS-CHECKS</div>
+      </div>
+      <div>
+        <div class="display violet" style="font-size:clamp(2rem, 3.4vw, 3rem); margin-bottom:10px;">Euclid &amp; CMB</div>
+        <div class="mono" style="font-size:0.78rem; color:var(--silver); letter-spacing:0.12em;">EARLY-UNIVERSE TESTS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8: CLOSING QUESTION ==================== -->
+  <section class="slide" data-notes="5–10 min CLASS DISCUSSION: Leave this on screen and take a vote. Ask students to defend their bet using one piece of evidence from the past 4 days: Systematics (e.g., TRGB near ~70, ladder fragility) vs. New Physics (e.g., JWST confirmed Hubble Cepheids, BAO+BBN confirmed Planck without Planck).">
+    <div class="mono" style="font-size:0.86rem; letter-spacing:0.22em; color:var(--silver); margin-bottom:22px;">
+      <span class="cerulean">67.4</span> &nbsp;vs.&nbsp; <span class="gold">73.0</span>
+    </div>
+    <h1>Where Do You Bet?</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, var(--cerulean), var(--gold)); margin:28px 0 24px;"></div>
+    <div class="mono" style="font-size:0.86rem; letter-spacing:0.18em; color:var(--silver);">
+      SYSTEMATICS &nbsp;&middot;&nbsp; OR &nbsp;&middot;&nbsp; NEW PHYSICS
+    </div>
+  </section>
+
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">Speaker Notes &middot; Press P for separate window</div>
+  <p id="notesText"></p>
+</div>
+
+<div class="hud">
+  <button class="hud-btn" id="presenterBtn" title="Open Presenter Notes window (P)">P</button>
+  <button class="hud-btn" id="prevBtn">&larr;</button>
+  <span id="slideCounter">1 / 8</span>
+  <button class="hud-btn" id="nextBtn">&rarr;</button>
+</div>
+<div class="progress" id="progressBar"></div>
+
+<script>
+(() => {
+  const bgCanvas = document.getElementById('cosmosBg');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgStars = [];
+  function initCosmos() {
+    bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
+    const count = Math.min(130, Math.floor((bgCanvas.width * bgCanvas.height) / 13000));
+    bgStars = Array.from({ length: count }, () => ({
+      x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+      r: Math.random() < 0.05 ? 1.25 : (Math.random() * 0.7 + 0.2),
+      alpha: Math.random() * 0.4 + 0.1, twinkle: Math.random() * Math.PI * 2,
+      speed: 0.004 + Math.random() * 0.008,
+      tint: Math.random() < 0.16 ? '#b69ef5' : (Math.random() < 0.14 ? '#82c6e2' : '#f5f1e8')
+    }));
+  }
+  function renderCosmos() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (const s of bgStars) {
+      s.twinkle += s.speed;
+      bgCtx.globalAlpha = s.alpha * (0.78 + 0.22 * Math.sin(s.twinkle));
+      bgCtx.fillStyle = s.tint;
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    }
+    bgCtx.globalAlpha = 1;
+    requestAnimationFrame(renderCosmos);
+  }
+  initCosmos(); window.addEventListener('resize', initCosmos); renderCosmos();
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressBar');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let presenterWin = null, current = 0;
+
+  function syncPresenter() {
+    const note = slides[current].dataset.notes || '';
+    notesText.textContent = note;
+    if (presenterWin && !presenterWin.closed) {
+      const el = presenterWin.document.getElementById('pNote');
+      const num = presenterWin.document.getElementById('pSlide');
+      if (el) el.textContent = note;
+      if (num) num.textContent = `Day IV · Slide ${current + 1} / ${slides.length}`;
+    }
+  }
+  function openPresenterWindow() {
+    if (presenterWin && !presenterWin.closed) { presenterWin.focus(); return; }
+    presenterWin = window.open('', 'HubblePresenterNotes', 'width=520,height=340');
+    if (!presenterWin) { notesDrawer.classList.toggle('open'); return; }
+    presenterWin.document.write(`<!DOCTYPE html><html><head><title>Presenter Notes — Day IV</title><style>body{background:#080b14;color:#f5f1e8;font-family:-apple-system,sans-serif;padding:28px;line-height:1.65;}#pSlide{font-family:monospace;color:#b69ef5;font-size:13px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;}#pNote{font-size:17px;}</style></head><body><div id="pSlide"></div><div id="pNote"></div></body></html>`);
+    presenterWin.document.close(); syncPresenter();
+  }
+  function goTo(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => { const a = i === current; s.classList.toggle('active', a); s.inert = !a; });
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    syncPresenter();
+  }
+  document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+  document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+  document.getElementById('presenterBtn').onclick = openPresenterWindow;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(slides.length - 1);
+    else if (e.key.toLowerCase() === 'p') openPresenterWindow();
+    else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+  goTo(0);
+})();
+</script>
+</body>
+</html>

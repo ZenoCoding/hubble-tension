@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hubble Tension — 4-Day Cosmology Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03050a;
+    --ivory: #f5f1e8;
+    --silver: #b6bdc9;
+    --dim: #838c9e;
+    --hair: rgba(245, 241, 232, 0.16);
+    --gold: #e8c27a;
+    --cerulean: #82c6e2;
+    --violet: #b69ef5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--void);
+    color: var(--ivory);
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+    background-image:
+      radial-gradient(ellipse 65% 50% at 76% 18%, rgba(34, 58, 102, 0.22), transparent 68%),
+      radial-gradient(ellipse 50% 42% at 20% 84%, rgba(162, 118, 54, 0.08), transparent 68%);
+  }
+  h1 {
+    font-weight: 200;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .sub {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    color: var(--silver);
+    margin-bottom: 52px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(240px, 340px));
+    gap: 20px 36px;
+    width: 100%;
+    max-width: 720px;
+  }
+  a.day {
+    display: block;
+    text-decoration: none;
+    color: var(--ivory);
+    padding: 24px 0;
+    border-top: 1px solid var(--hair);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  a.day:hover { border-top-color: var(--gold); transform: translateY(-2px); }
+  a.day.early:hover { border-top-color: var(--cerulean); }
+  a.day.phys:hover { border-top-color: var(--violet); }
+  .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .early .num { color: var(--cerulean); }
+  .phys .num { color: var(--violet); }
+  .title { font-size: 1.6rem; font-weight: 200; margin-bottom: 6px; }
+  .meta { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; color: var(--dim); }
+  .hint {
+    margin-top: 52px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <h1>The Hubble Tension</h1>
+  <div class="sub">FOUR-DAY COSMOLOGY SERIES</div>
+  <div class="grid">
+    <a class="day" href="day1.html">
+      <div class="num">DAY I</div>
+      <div class="title">The Local Universe</div>
+      <div class="meta">17 slides &middot; Distance Ladder &amp; 73.0</div>
+    </a>
+    <a class="day early" href="day2.html">
+      <div class="num">DAY II</div>
+      <div class="title">The Early Universe</div>
+      <div class="meta">9 slides &middot; CMB Standard Ruler &amp; 67.4</div>
+    </a>
+    <a class="day" href="day3.html">
+      <div class="num">DAY III</div>
+      <div class="title">Cross-Checks</div>
+      <div class="meta">8 slides &middot; JWST, TRGB, Lensing &amp; BAO</div>
+    </a>
+    <a class="day phys" href="day4.html">
+      <div class="num">DAY IV</div>
+      <div class="title">New Physics?</div>
+      <div class="meta">8 slides &middot; Modifying &Lambda;CDM &amp; EDE</div>
+    </a>
+  </div>
+  <div class="hint">&larr; / &rarr; OR SPACE TO ADVANCE &nbsp;&middot;&nbsp; P FOR PRESENTER NOTES &nbsp;&middot;&nbsp; F FOR FULLSCREEN</div>
+</body>
+</html>

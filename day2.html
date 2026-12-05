@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hubble Tension — Day II: The Early Universe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03050a;
+    --ivory: #f5f1e8;
+    --silver: #b6bdc9;
+    --dim: #838c9e;
+    --hair: rgba(245, 241, 232, 0.16);
+    --hair-hi: rgba(245, 241, 232, 0.36);
+    --gold: #e8c27a;
+    --cerulean: #82c6e2;
+    --rose: #e06d7a;
+    --display: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --sans: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--void); color: var(--ivory);
+    font-family: var(--sans); font-weight: 300;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  #cosmosBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .atmosphere {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 52% at 24% 20%, rgba(36, 72, 118, 0.24), transparent 68%),
+      radial-gradient(ellipse 50% 42% at 80% 82%, rgba(162, 118, 54, 0.06), transparent 68%),
+      radial-gradient(circle at 50% 50%, transparent 50%, rgba(1, 2, 5, 0.78) 100%);
+  }
+  .deck { position: relative; z-index: 2; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(28px, 4.5vh, 52px) clamp(32px, 6vw, 88px) clamp(36px, 5vh, 58px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  h1 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(3.2rem, 7vw, 6.2rem); line-height: 1.04; letter-spacing: -0.025em; text-align: center;
+  }
+  h2 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(1.9rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -0.015em;
+    text-align: center; margin-bottom: clamp(18px, 3vh, 34px);
+  }
+  .sub-tag {
+    font-family: var(--display); font-weight: 300; font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+    color: var(--cerulean); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .gold { color: var(--gold); }
+  .cerulean { color: var(--cerulean); }
+  .rose { color: var(--rose); }
+  .mono { font-family: var(--mono); }
+  .display { font-family: var(--display); font-weight: 200; letter-spacing: -0.015em; }
+  .astrolabe { position: absolute; width: min(68vh, 600px); height: min(68vh, 600px); pointer-events: none; opacity: 0.34; }
+  .split-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 84px); width: min(1040px, 100%); align-items: center;
+  }
+  .hud {
+    position: fixed; right: 28px; bottom: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em;
+    color: var(--dim); opacity: 0.38; transition: opacity 0.25s ease;
+  }
+  .hud:hover { opacity: 1; }
+  .hud-btn {
+    background: none; border: none; color: inherit; font-family: inherit;
+    font-size: inherit; letter-spacing: inherit; cursor: pointer; padding: 2px 4px;
+  }
+  .hud-btn:hover { color: var(--ivory); }
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 1.5px;
+    background: linear-gradient(90deg, var(--cerulean), var(--gold));
+    opacity: 0.65; transition: width 0.4s ease; z-index: 30;
+  }
+  .notes-drawer {
+    position: fixed; left: 28px; bottom: 20px; width: min(460px, calc(100vw - 180px));
+    background: rgba(5, 8, 16, 0.94); border: 1px solid var(--hair-hi);
+    backdrop-filter: blur(12px); padding: 16px 20px; z-index: 40; display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-head {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--cerulean); margin-bottom: 6px;
+  }
+  .notes-drawer p { font-size: 0.86rem; color: var(--ivory); line-height: 1.55; }
+  @media (max-width: 700px) { .split-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<canvas id="cosmosBg"></canvas>
+<div class="atmosphere"></div>
+
+<div class="deck">
+
+  <!-- ==================== SLIDE 1: TITLE ==================== -->
+  <section class="slide active" data-notes="2 min: Yesterday we climbed the local distance ladder and got 73.0. Today we ditch the ladder entirely and measure H0 from light released 380,000 years after the Big Bang—which gives 67.4 ± 0.5.">
+    <svg class="astrolabe" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="250" r="236" fill="none" stroke="rgba(245,241,232,0.14)" stroke-width="0.7"/>
+      <circle cx="250" cy="250" r="184" fill="none" stroke="rgba(130,198,226,0.22)" stroke-width="0.7" stroke-dasharray="2 6"/>
+      <ellipse cx="250" cy="250" rx="236" ry="78" fill="none" stroke="rgba(245,241,232,0.09)" stroke-width="0.7" transform="rotate(22 250 250)"/>
+      <line x1="250" y1="6" x2="250" y2="30" stroke="rgba(130,198,226,0.5)" stroke-width="0.8"/>
+      <line x1="250" y1="470" x2="250" y2="494" stroke="rgba(130,198,226,0.5)" stroke-width="0.8"/>
+    </svg>
+    <h1>The Early Universe</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--cerulean), transparent); margin:24px 0 20px;"></div>
+    <div class="sub-tag">Day II &middot; 67.4 &plusmn; 0.5</div>
+  </section>
+
+  <!-- ==================== SLIDE 2: 380,000 YEARS ==================== -->
+  <section class="slide" data-notes="4 min: Before 380,000 years, the universe was an opaque hot plasma of protons, electrons, and trapped photons (like the inside of the Sun). Once it cooled to ~3,000 K, neutral atoms formed ('recombination') and light suddenly streamed freely across space—that light is the Cosmic Microwave Background (CMB) we observe today.">
+    <div class="display cerulean" style="font-size:clamp(3.6rem, 7vw, 6.2rem); line-height:1;">380,000 yr</div>
+    <div class="mono" style="font-size:0.86rem; letter-spacing:0.2em; color:var(--silver); margin:16px 0 42px;">RECOMBINATION &middot; T &approx; 3,000 K &middot; z &approx; 1,100</div>
+    <svg viewBox="0 0 820 120" style="width:min(820px, 100%); height:auto; display:block;">
+      <defs>
+        <linearGradient id="plasmaGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#e8c27a" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#e8c27a" stop-opacity="0.15"/>
+        </linearGradient>
+      </defs>
+      <!-- Opaque plasma region -->
+      <rect x="40" y="34" width="210" height="44" fill="url(#plasmaGrad)" stroke="rgba(232,194,122,0.45)" stroke-width="1"/>
+      <text x="145" y="60" fill="#f5f1e8" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">OPAQUE PLASMA</text>
+      <!-- Recombination boundary -->
+      <line x1="250" y1="16" x2="250" y2="96" stroke="#82c6e2" stroke-width="2"/>
+      <!-- Free-streaming transparent universe -->
+      <line x1="250" y1="56" x2="780" y2="56" stroke="rgba(130,198,226,0.5)" stroke-dasharray="5 6" stroke-width="1.6"/>
+      <circle cx="780" cy="56" r="5" fill="#82c6e2"/>
+      <text x="515" y="42" fill="#82c6e2" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">TRANSPARENT &middot; LIGHT STREAMS FREE</text>
+      <text x="40" y="106" fill="#838c9e" font-size="11.5" font-family="IBM Plex Mono, monospace">t = 0</text>
+      <text x="250" y="114" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">380 kyr</text>
+      <text x="780" y="106" fill="#b6bdc9" font-size="11.5" text-anchor="end" font-family="IBM Plex Mono, monospace">13.8 Gyr (TODAY)</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 3: SOUND IN THE PLASMA ==================== -->
+  <section class="slide" data-notes="4 min: Before recombination, dense spots pulled matter inward via gravity while trapped photon pressure pushed back outward—launching spherical sound waves (baryon acoustic oscillations) rippling through the primordial plasma at ~58% the speed of light.">
+    <h2>Sound Waves in the Plasma</h2>
+    <svg viewBox="0 0 680 340" style="width:min(680px, 100%); max-height:66vh; height:auto; display:block;">
+      <defs>
+        <radialGradient id="corePull" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e8c27a" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+        </radialGradient>
+        <marker id="arrOut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#82c6e2"/>
+        </marker>
+        <marker id="arrIn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e8c27a"/>
+        </marker>
+      </defs>
+      <!-- Concentric acoustic shells -->
+      <circle cx="340" cy="170" r="144" fill="none" stroke="rgba(130,198,226,0.75)" stroke-width="2.2"/>
+      <circle cx="340" cy="170" r="110" fill="none" stroke="rgba(130,198,226,0.35)" stroke-width="1.2" stroke-dasharray="4 6"/>
+      <circle cx="340" cy="170" r="76" fill="none" stroke="rgba(130,198,226,0.18)" stroke-width="1"/>
+      <!-- Central overdensity -->
+      <circle cx="340" cy="170" r="24" fill="url(#corePull)"/>
+      <circle cx="340" cy="170" r="5" fill="#fffdf8"/>
+      <!-- Gravity inward arrows -->
+      <line x1="286" y1="170" x2="318" y2="170" stroke="#e8c27a" stroke-width="1.6" marker-end="url(#arrIn)"/>
+      <line x1="394" y1="170" x2="362" y2="170" stroke="#e8c27a" stroke-width="1.6" marker-end="url(#arrIn)"/>
+      <!-- Radiation pressure outward arrows -->
+      <line x1="484" y1="170" x2="528" y2="170" stroke="#82c6e2" stroke-width="1.6" marker-end="url(#arrOut)"/>
+      <line x1="196" y1="170" x2="152" y2="170" stroke="#82c6e2" stroke-width="1.6" marker-end="url(#arrOut)"/>
+      <!-- Labels cleanly outside -->
+      <text x="542" y="174" fill="#82c6e2" font-size="12.5" font-family="IBM Plex Mono, monospace">PRESSURE</text>
+      <text x="138" y="174" fill="#82c6e2" font-size="12.5" text-anchor="end" font-family="IBM Plex Mono, monospace">PRESSURE</text>
+      <text x="340" y="216" fill="#e8c27a" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">GRAVITY</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 4: THE SOUND HORIZON ==================== -->
+  <section class="slide" data-notes="4 min: The instant atoms form at 380,000 years, photons escape—the radiation pressure vanishes and the sound waves freeze in place. The maximum distance a sound wave could travel before freeze-out sets a fixed physical length scale everywhere in the universe: the sound horizon r_s ≈ 147 Mpc (comoving). That is our standard ruler.">
+    <h2>Frozen at Recombination</h2>
+    <svg viewBox="0 0 740 280" style="width:min(760px, 100%); max-height:62vh; height:auto; display:block;">
+      <circle cx="370" cy="145" r="112" fill="rgba(130,198,226,0.06)" stroke="#82c6e2" stroke-width="2.2"/>
+      <circle cx="370" cy="145" r="4.5" fill="#fffdf8"/>
+      <!-- Radius ruler -->
+      <line x1="370" y1="145" x2="482" y2="145" stroke="#e8c27a" stroke-width="2"/>
+      <line x1="482" y1="138" x2="482" y2="152" stroke="#e8c27a" stroke-width="2"/>
+      <text x="426" y="132" fill="#e8c27a" font-size="18" text-anchor="middle" font-family="Outfit, sans-serif">r<tspan baseline-shift="sub" font-size="13">s</tspan></text>
+    </svg>
+    <div class="mono gold" style="font-size:0.92rem; letter-spacing:0.16em; margin-top:8px;">SOUND HORIZON &middot; r<sub>s</sub> &approx; 147 Mpc (COMOVING)</div>
+  </section>
+
+  <!-- ==================== SLIDE 5: STANDARD RULER ==================== -->
+  <section class="slide" data-notes="3 min: Compare directly to Day I. Yesterday we used standard candles (known luminosity L → distance from brightness). Today we use a standard ruler: known physical size r_s → distance D_A from the apparent angle θ_s on the sky.">
+    <h2>A Standard Ruler</h2>
+    <svg viewBox="0 0 760 270" style="width:min(780px, 100%); max-height:60vh; height:auto; display:block;">
+      <!-- Observer at left -->
+      <circle cx="64" cy="135" r="5" fill="#82c6e2"/>
+      <text x="64" y="166" fill="#82c6e2" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">OBSERVER</text>
+      <!-- Sightlines -->
+      <line x1="64" y1="135" x2="640" y2="48" stroke="rgba(245,241,232,0.32)" stroke-width="1.2"/>
+      <line x1="64" y1="135" x2="640" y2="222" stroke="rgba(245,241,232,0.32)" stroke-width="1.2"/>
+      <!-- Angle arc -->
+      <path d="M 164 120 A 102 102 0 0 1 164 150" fill="none" stroke="#82c6e2" stroke-width="1.8"/>
+      <text x="184" y="140" fill="#82c6e2" font-size="17" font-family="Outfit, sans-serif">&theta;<tspan baseline-shift="sub" font-size="12">s</tspan></text>
+      <!-- Physical ruler r_s at far end -->
+      <line x1="640" y1="48" x2="640" y2="222" stroke="#e8c27a" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="640" cy="48" r="4" fill="#fffdf8"/>
+      <circle cx="640" cy="222" r="4" fill="#fffdf8"/>
+      <text x="664" y="141" fill="#e8c27a" font-size="22" font-family="Outfit, sans-serif">r<tspan baseline-shift="sub" font-size="14">s</tspan></text>
+      <!-- Distance label -->
+      <line x1="64" y1="248" x2="640" y2="248" stroke="rgba(245,241,232,0.22)" stroke-dasharray="4 5"/>
+      <text x="352" y="240" fill="#b6bdc9" font-size="14" text-anchor="middle" font-family="IBM Plex Mono, monospace">D<tspan baseline-shift="sub" font-size="10">A</tspan></text>
+    </svg>
+    <div class="mono" style="font-size:1rem; letter-spacing:0.12em; color:var(--ivory); margin-top:14px;">
+      <span class="cerulean">&theta;<sub>s</sub></span> &nbsp;=&nbsp; <span class="gold">r<sub>s</sub></span> / D<sub>A</sub>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6: THE ACOUSTIC SPECTRUM ==================== -->
+  <section class="slide" data-notes="5 min: When Planck maps temperature ripples across the full sky and plots their power by angular size, a sharp peak leaps out at ~1° (multipole ℓ ≈ 220)—the exact angular size of the frozen sound horizon, measured to 0.03% precision.">
+    <h2>The First Acoustic Peak</h2>
+    <svg viewBox="0 0 780 340" style="width:min(800px, 100%); max-height:66vh; height:auto; display:block;">
+      <defs>
+        <linearGradient id="cmbArea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#82c6e2" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#82c6e2" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      <!-- Axes -->
+      <line x1="70" y1="280" x2="730" y2="280" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="70" y1="30" x2="70" y2="280" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <!-- Schematic CMB TT power spectrum (peaks at l=220, 540, 810) -->
+      <path d="M 85 245 Q 150 242 205 180 Q 252 62 282 62 Q 312 62 346 196 Q 372 224 402 186 Q 436 142 462 142 Q 488 142 520 208 Q 548 228 576 192 Q 604 160 626 160 Q 652 160 690 236 L 725 264 L 725 280 L 85 280 Z" fill="url(#cmbArea)"/>
+      <path d="M 85 245 Q 150 242 205 180 Q 252 62 282 62 Q 312 62 346 196 Q 372 224 402 186 Q 436 142 462 142 Q 488 142 520 208 Q 548 228 576 192 Q 604 160 626 160 Q 652 160 690 236 L 725 264" fill="none" stroke="#82c6e2" stroke-width="2.4"/>
+      <!-- First peak highlight -->
+      <line x1="282" y1="62" x2="282" y2="280" stroke="rgba(232,194,122,0.55)" stroke-dasharray="4 5" stroke-width="1.2"/>
+      <circle cx="282" cy="62" r="5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>
+      <text x="282" y="42" fill="#e8c27a" font-size="13.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">~1° &middot; &theta;s (&plusmn;0.03%)</text>
+      <!-- Labels -->
+      <text x="140" y="304" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">10°</text>
+      <text x="282" y="304" fill="#e8c27a" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">1°</text>
+      <text x="462" y="304" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">0.3°</text>
+      <text x="626" y="304" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">0.2°</text>
+      <text x="400" y="330" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">ANGULAR SCALE ON THE SKY</text>
+      <text x="24" y="155" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 24 155)">TEMPERATURE POWER</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 7: THE MODEL-UNIVERSE BRIDGE ==================== -->
+  <section class="slide" data-notes="5 min: THIS IS THE CRUCIAL INSIGHT connecting to their model-universes unit. The CMB does NOT measure H0 directly! It measures θ_s at 380,000 years, then relies on our model universe (ΛCDM: dark energy, dark matter, ordinary matter) to evolve the expansion rate forward 13.8 billion years to today—predicting H0 = 67.4.">
+    <h2>The Model-Universe Bridge</h2>
+    <svg viewBox="0 0 940 230" style="width:min(960px, 100%); height:auto; display:block;">
+      <defs>
+        <marker id="arrBridge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#b6bdc9"/>
+        </marker>
+      </defs>
+      <!-- Node 1: CMB -->
+      <circle cx="130" cy="110" r="56" fill="rgba(130,198,226,0.08)" stroke="#82c6e2" stroke-width="1.6"/>
+      <text x="130" y="106" fill="#82c6e2" font-size="22" font-weight="300" text-anchor="middle" font-family="Outfit, sans-serif">CMB</text>
+      <text x="130" y="128" fill="#b6bdc9" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">&theta;s &middot; 380 kyr</text>
+
+      <!-- Arrow 1 -->
+      <line x1="202" y1="110" x2="320" y2="110" stroke="#b6bdc9" stroke-width="1.4" marker-end="url(#arrBridge)"/>
+
+      <!-- Node 2: ΛCDM Model -->
+      <rect x="336" y="54" width="268" height="112" rx="4" fill="rgba(232,194,122,0.07)" stroke="#e8c27a" stroke-width="1.6"/>
+      <text x="470" y="98" fill="#f5f1e8" font-size="28" font-weight="300" text-anchor="middle" font-family="Outfit, sans-serif">&Lambda;CDM</text>
+      <text x="470" y="126" fill="#e8c27a" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">69% &Lambda; &middot; 26% DM &middot; 5% ATOMS</text>
+      <text x="470" y="148" fill="#b6bdc9" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace">13.8 Gyr EXPANSION</text>
+
+      <!-- Arrow 2 -->
+      <line x1="620" y1="110" x2="738" y2="110" stroke="#b6bdc9" stroke-width="1.4" marker-end="url(#arrBridge)"/>
+
+      <!-- Node 3: H0 -->
+      <circle cx="810" cy="110" r="56" fill="rgba(130,198,226,0.08)" stroke="#82c6e2" stroke-width="1.6"/>
+      <text x="810" y="106" fill="#82c6e2" font-size="28" font-weight="200" text-anchor="middle" font-family="Outfit, sans-serif">67.4</text>
+      <text x="810" y="128" fill="#b6bdc9" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">H₀ TODAY</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 8: KEYNOTE BUILD — SHRINK THE RULER ==================== -->
+  <section class="slide" data-has-build="true" data-notes="6 min PAYOFF BUILD: Notice θ_s = r_s / D_A is locked to 0.03% by Planck. Ask students: 'If the physical ruler r_s were ~8% smaller, what has to happen to the distance D_A to keep the same angle on the sky?' Press → ONCE to animate: r_s shrinks ~8%, so D_A must shrink ~8% (closer CMB → faster expansion) and inferred H0 jumps from 67.4 to 73.0! This sets up Day IV.">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; width:min(820px, 100%); margin-bottom:16px;">
+      <div class="display" style="font-size:clamp(1.6rem, 2.6vw, 2.2rem);">Fixed Angle, Smaller Ruler</div>
+      <div id="rulerReadout" class="mono cerulean" style="font-size:0.9rem; letter-spacing:0.1em;">rₛ = 147 Mpc &nbsp;&rarr;&nbsp; H₀ = 67.4</div>
+    </div>
+    <svg id="rulerBuildSvg" viewBox="0 0 820 300" style="width:min(840px, 100%); max-height:66vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== SLIDE 9: DAY III TRANSITION ==================== -->
+  <section class="slide" data-notes="1 min: Wrap up Day II. Now we have both sides on the table: Local Ladder (73.0) vs. Early Universe + ΛCDM (67.4). Tomorrow we test Hypothesis #1: could the local measurement be biased?">
+    <div class="sub-tag gold" style="margin-bottom:18px;">Tomorrow</div>
+    <h1>Cross-Checks</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); margin:24px 0 20px;"></div>
+    <div class="mono gold" style="font-size:0.9rem; letter-spacing:0.18em;">DAY III &middot; IS THE LADDER WRONG?</div>
+  </section>
+
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">Speaker Notes &middot; Press P for separate window</div>
+  <p id="notesText"></p>
+</div>
+
+<div class="hud">
+  <button class="hud-btn" id="presenterBtn" title="Open Presenter Notes window (P)">P</button>
+  <button class="hud-btn" id="prevBtn">&larr;</button>
+  <span id="slideCounter">1 / 9</span>
+  <button class="hud-btn" id="nextBtn">&rarr;</button>
+</div>
+<div class="progress" id="progressBar"></div>
+
+<script>
+(() => {
+  // Subtle starfield
+  const bgCanvas = document.getElementById('cosmosBg');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgStars = [];
+  function initCosmos() {
+    bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
+    const count = Math.min(130, Math.floor((bgCanvas.width * bgCanvas.height) / 13000));
+    bgStars = Array.from({ length: count }, () => ({
+      x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+      r: Math.random() < 0.05 ? 1.25 : (Math.random() * 0.7 + 0.2),
+      alpha: Math.random() * 0.4 + 0.1, twinkle: Math.random() * Math.PI * 2,
+      speed: 0.004 + Math.random() * 0.008,
+      tint: Math.random() < 0.16 ? '#82c6e2' : (Math.random() < 0.12 ? '#e8c27a' : '#f5f1e8')
+    }));
+  }
+  function renderCosmos() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (const s of bgStars) {
+      s.twinkle += s.speed;
+      bgCtx.globalAlpha = s.alpha * (0.78 + 0.22 * Math.sin(s.twinkle));
+      bgCtx.fillStyle = s.tint;
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    }
+    bgCtx.globalAlpha = 1;
+    requestAnimationFrame(renderCosmos);
+  }
+  initCosmos(); window.addEventListener('resize', initCosmos); renderCosmos();
+
+  // Navigation + Presenter Notes + Slide 8 Build
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressBar');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let presenterWin = null, current = 0;
+  let buildStep = 0, animT = 0, targetT = 0, animating = false;
+
+  function syncPresenter() {
+    const note = slides[current].dataset.notes || '';
+    notesText.textContent = note;
+    if (presenterWin && !presenterWin.closed) {
+      const el = presenterWin.document.getElementById('pNote');
+      const num = presenterWin.document.getElementById('pSlide');
+      if (el) el.textContent = note;
+      if (num) num.textContent = `Day II · Slide ${current + 1} / ${slides.length}`;
+    }
+  }
+  function openPresenterWindow() {
+    if (presenterWin && !presenterWin.closed) { presenterWin.focus(); return; }
+    presenterWin = window.open('', 'HubblePresenterNotes', 'width=520,height=340');
+    if (!presenterWin) { notesDrawer.classList.toggle('open'); return; }
+    presenterWin.document.write(`<!DOCTYPE html><html><head><title>Presenter Notes — Day II</title><style>body{background:#080b14;color:#f5f1e8;font-family:-apple-system,sans-serif;padding:28px;line-height:1.65;}#pSlide{font-family:monospace;color:#82c6e2;font-size:13px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;}#pNote{font-size:17px;}</style></head><body><div id="pSlide"></div><div id="pNote"></div></body></html>`);
+    presenterWin.document.close(); syncPresenter();
+  }
+
+  function goTo(idx, fromBack = false) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => { const a = i === current; s.classList.toggle('active', a); s.inert = !a; });
+    if (slides[current].dataset.hasBuild) {
+      buildStep = fromBack ? 1 : 0;
+      targetT = buildStep; animT = targetT;
+      renderRulerBuild(animT);
+    }
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    syncPresenter();
+  }
+  function stepForward() {
+    if (slides[current].dataset.hasBuild && buildStep === 0) { buildStep = 1; animateTo(1); return; }
+    goTo(current + 1, false);
+  }
+  function stepBackward() {
+    if (slides[current].dataset.hasBuild && buildStep === 1) { buildStep = 0; animateTo(0); return; }
+    goTo(current - 1, true);
+  }
+
+  document.getElementById('prevBtn').onclick = stepBackward;
+  document.getElementById('nextBtn').onclick = stepForward;
+  document.getElementById('presenterBtn').onclick = openPresenterWindow;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); stepForward(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepBackward(); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(slides.length - 1);
+    else if (e.key.toLowerCase() === 'p') openPresenterWindow();
+    else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // Slide 8: Fixed-angle ruler scaling animation (t=0: r_s=147, H0=67.4; t=1: r_s=136, H0=73.0)
+  const rulerSvg = document.getElementById('rulerBuildSvg');
+  const rulerReadout = document.getElementById('rulerReadout');
+
+  function animateTo(t) {
+    targetT = t;
+    if (animating) return;
+    animating = true;
+    const tick = () => {
+      const diff = targetT - animT;
+      if (Math.abs(diff) < 0.008) { animT = targetT; renderRulerBuild(animT); animating = false; return; }
+      animT += diff * 0.12;
+      renderRulerBuild(animT);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function renderRulerBuild(t) {
+    const scale = 1 - t * 0.077; // ~7.7% smaller ruler → 67.4 / 0.923 ≈ 73.0
+    const rs = Math.round(147 * scale);
+    const H0 = (67.4 / scale).toFixed(1);
+    const isShifted = t > 0.5;
+    rulerReadout.style.color = isShifted ? 'var(--gold)' : 'var(--cerulean)';
+    rulerReadout.innerHTML = `rₛ = ${rs} Mpc &nbsp;&rarr;&nbsp; H₀ = ${H0}`;
+
+    const ox = 70, oy = 148;
+    const dist0 = 620;
+    const dist = dist0 * scale;
+    const halfH0 = 96;
+    const halfH = halfH0 * scale;
+    const xR = ox + dist;
+    const col = isShifted ? '#e8c27a' : '#82c6e2';
+
+    rulerSvg.innerHTML = `
+      <!-- Fixed angle sightlines -->
+      <line x1="${ox}" y1="${oy}" x2="${ox + dist0 + 30}" y2="${oy - (halfH0 * (dist0 + 30) / dist0)}" stroke="rgba(245,241,232,0.24)" stroke-width="1.2"/>
+      <line x1="${ox}" y1="${oy}" x2="${ox + dist0 + 30}" y2="${oy + (halfH0 * (dist0 + 30) / dist0)}" stroke="rgba(245,241,232,0.24)" stroke-width="1.2"/>
+      <!-- Original ghost ruler -->
+      <line x1="${ox + dist0}" y1="${oy - halfH0}" x2="${ox + dist0}" y2="${oy + halfH0}" stroke="rgba(130,198,226,0.22)" stroke-dasharray="4 5" stroke-width="1.5"/>
+      <!-- Fixed angle arc -->
+      <path d="M ${ox + 110} ${oy - 17} A 112 112 0 0 1 ${ox + 110} ${oy + 17}" fill="none" stroke="#82c6e2" stroke-width="1.8"/>
+      <text x="${ox + 130}" y="${oy + 5}" fill="#82c6e2" font-size="14" font-family="IBM Plex Mono, monospace">&theta;s FIXED</text>
+      <!-- Active ruler -->
+      <line x1="${xR}" y1="${oy - halfH}" x2="${xR}" y2="${oy + halfH}" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/>
+      <circle cx="${xR}" cy="${oy - halfH}" r="4.5" fill="#fffdf8"/>
+      <circle cx="${xR}" cy="${oy + halfH}" r="4.5" fill="#fffdf8"/>
+      <text x="${xR - 14}" y="${oy + 5}" fill="${col}" font-size="14" text-anchor="end" font-family="IBM Plex Mono, monospace">rₛ = ${rs}</text>
+      <!-- Observer -->
+      <circle cx="${ox}" cy="${oy}" r="5" fill="#82c6e2"/>
+      <!-- Distance bar -->
+      <line x1="${ox}" y1="274" x2="${xR}" y2="274" stroke="${col}" stroke-width="1.4"/>
+      <line x1="${xR}" y1="268" x2="${xR}" y2="280" stroke="${col}" stroke-width="1.4"/>
+      <text x="${(ox + xR) / 2}" y="264" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">D<tspan baseline-shift="sub" font-size="9">A</tspan> ${isShifted ? '(SMALLER → FASTER H₀)' : '(ΛCDM)'}</text>
+    `;
+  }
+
+  renderRulerBuild(0);
+  goTo(0);
+})();
+</script>
+</body>
+</html>

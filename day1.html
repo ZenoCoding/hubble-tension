@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hubble Tension — Day I: The Local Universe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03050a;
+    --ivory: #f5f1e8;
+    --silver: #b6bdc9;
+    --dim: #838c9e;
+    --hair: rgba(245, 241, 232, 0.16);
+    --hair-hi: rgba(245, 241, 232, 0.36);
+    --gold: #e8c27a;
+    --cerulean: #82c6e2;
+    --rose: #e06d7a;
+    --display: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --sans: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--void); color: var(--ivory);
+    font-family: var(--sans); font-weight: 300;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+
+  #cosmosBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  .atmosphere {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 52% at 76% 18%, rgba(34, 58, 102, 0.20), transparent 68%),
+      radial-gradient(ellipse 50% 42% at 20% 84%, rgba(162, 118, 54, 0.07), transparent 68%),
+      radial-gradient(circle at 50% 50%, transparent 50%, rgba(1, 2, 5, 0.78) 100%);
+  }
+
+  .deck { position: relative; z-index: 2; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(28px, 4.5vh, 52px) clamp(32px, 6vw, 88px) clamp(36px, 5vh, 58px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  h1 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(3.2rem, 7vw, 6.2rem); line-height: 1.04;
+    letter-spacing: -0.025em; text-align: center;
+  }
+
+  h2 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(1.9rem, 3.3vw, 3rem); line-height: 1.12;
+    letter-spacing: -0.015em; text-align: center;
+    margin-bottom: clamp(18px, 3vh, 34px);
+  }
+
+  .sub-tag {
+    font-family: var(--display); font-weight: 300;
+    font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+    color: var(--gold); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+
+  .gold { color: var(--gold); }
+  .cerulean { color: var(--cerulean); }
+  .rose { color: var(--rose); }
+  .mono { font-family: var(--mono); }
+  .display { font-family: var(--display); font-weight: 200; letter-spacing: -0.015em; }
+
+  .astrolabe {
+    position: absolute; width: min(68vh, 600px); height: min(68vh, 600px);
+    pointer-events: none; opacity: 0.34;
+  }
+
+  .split-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 84px); width: min(920px, 100%); align-items: center;
+  }
+
+  .hud {
+    position: fixed; right: 28px; bottom: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em;
+    color: var(--dim); opacity: 0.38; transition: opacity 0.25s ease;
+  }
+  .hud:hover { opacity: 1; }
+  .hud-btn {
+    background: none; border: none; color: inherit; font-family: inherit;
+    font-size: inherit; letter-spacing: inherit; cursor: pointer; padding: 2px 4px;
+  }
+  .hud-btn:hover { color: var(--ivory); }
+
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 1.5px;
+    background: linear-gradient(90deg, var(--gold), var(--cerulean));
+    opacity: 0.65; transition: width 0.4s ease; z-index: 30;
+  }
+
+  .notes-drawer {
+    position: fixed; left: 28px; bottom: 20px; width: min(460px, calc(100vw - 180px));
+    background: rgba(5, 8, 16, 0.94); border: 1px solid var(--hair-hi);
+    backdrop-filter: blur(12px); padding: 16px 20px; z-index: 40; display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-head {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+  }
+  .notes-drawer p { font-size: 0.86rem; color: var(--ivory); line-height: 1.55; }
+
+  @media (max-width: 700px) { .split-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<canvas id="cosmosBg"></canvas>
+<div class="atmosphere"></div>
+
+<div class="deck">
+
+  <!-- ==================== 01: TITLE ==================== -->
+  <section class="slide active" data-notes="2 min: Let the room settle. Over the next four days we're investigating one of the sharpest open questions in modern cosmology: two mature, independent ways of determining today's expansion rate H0 disagree by ~9%.">
+    <svg class="astrolabe" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="250" r="236" fill="none" stroke="rgba(245,241,232,0.16)" stroke-width="0.7"/>
+      <circle cx="250" cy="250" r="184" fill="none" stroke="rgba(232,194,122,0.18)" stroke-width="0.7" stroke-dasharray="2 6"/>
+      <ellipse cx="250" cy="250" rx="236" ry="78" fill="none" stroke="rgba(245,241,232,0.09)" stroke-width="0.7" transform="rotate(-22 250 250)"/>
+      <line x1="250" y1="6" x2="250" y2="30" stroke="rgba(232,194,122,0.45)" stroke-width="0.8"/>
+      <line x1="250" y1="470" x2="250" y2="494" stroke="rgba(232,194,122,0.45)" stroke-width="0.8"/>
+    </svg>
+    <h1>The Hubble Tension</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); margin:24px 0 20px;"></div>
+    <div class="sub-tag">Day I &middot; The Local Universe</div>
+  </section>
+
+  <!-- ==================== 02: TWO NUMBERS ==================== -->
+  <section class="slide" data-notes="3 min: Left (cerulean): Planck CMB infers 67.4 ± 0.5 from light released 380,000 years after the Big Bang. Right (gold): SH0ES measures 73.0 ± 1.0 directly from nearby galaxies. Equal-area Gaussians have a 2:1 peak-height ratio because Planck's σ is half as wide. Under each method's stated uncertainties and assumptions, they sit roughly 5σ apart.">
+    <svg id="gaussSvg" viewBox="0 0 960 400" style="width:min(980px, 100%); max-height:78vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 03: WHY 9% MATTERS NOW ==================== -->
+  <section class="slide" data-notes="3 min: Give historical context. In the 1980s, astronomers argued whether H0 was 50 or 100—a factor of two. By 2001, the Hubble Space Telescope narrowed it to 72 ± 8 (~11%). Only in the last decade did both methods hit ~1% precision, suddenly exposing a 9% split that used to hide inside the error bars.">
+    <h2>Why 9% Matters Now</h2>
+    <svg id="historySvg" viewBox="0 0 900 320" style="width:min(920px, 100%); max-height:68vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 04: EXPANSION + 1-TAP NO-CENTER BUILD ==================== -->
+  <section class="slide" data-build="expansion" data-notes="4 min: Locally, v = H0 d: every Megaparsec (~3.26 million light-years) adds ~70 km/s of recession velocity. Ask: 'Does this mean we are at the center?' Press → ONCE to shift the observer's frame to another galaxy—every arrow recomputes radially outward from the new galaxy, visually proving homogeneous expansion with no center.">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; width:min(820px, 100%); margin-bottom:8px;">
+      <div class="display" style="font-size:clamp(1.7rem, 2.8vw, 2.3rem);">v &nbsp;=&nbsp; <span class="gold">H<sub>0</sub></span> d</div>
+      <div id="expTag" class="mono cerulean" style="font-size:0.8rem; letter-spacing:0.16em;">OBSERVER A</div>
+    </div>
+    <svg id="expansionSvg" viewBox="0 0 900 440" style="width:min(900px, 100%); max-height:72vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 05: H(t) vs H0 ==================== -->
+  <section class="slide" data-notes="3 min: Crucial distinction for the rest of the week: the Hubble 'constant' H0 is NOT constant in time! Gravity slows H(t) down across cosmic history, while dark energy causes it to level off. H0 is strictly today's snapshot at 13.8 billion years.">
+    <h2>H(t) Evolves &mdash; H<sub>0</sub> Is Today</h2>
+    <svg viewBox="0 0 740 310" style="width:min(760px, 100%); max-height:64vh; height:auto; display:block;">
+      <line x1="74" y1="252" x2="690" y2="252" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="74" y1="28" x2="74" y2="252" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <path d="M 110 42 Q 160 154 310 184 Q 470 202 670 208" fill="none" stroke="#82c6e2" stroke-width="2.4"/>
+      <line x1="560" y1="205" x2="560" y2="252" stroke="rgba(232,194,122,0.55)" stroke-dasharray="4 5" stroke-width="1.3"/>
+      <circle cx="560" cy="205" r="5.5" fill="#fffdf8" stroke="#e8c27a" stroke-width="2.2"/>
+      <text x="560" y="184" fill="#e8c27a" font-size="16" text-anchor="middle" font-family="Outfit, sans-serif">H<tspan baseline-shift="sub" font-size="11">0</tspan> (TODAY)</text>
+      <text x="560" y="276" fill="#e8c27a" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">13.8 Gyr</text>
+      <text x="74"  y="276" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">BIG BANG</text>
+      <text x="382" y="302" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">COSMIC TIME t</text>
+      <text x="26"  y="140" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 26 140)">EXPANSION RATE H(t)</text>
+    </svg>
+  </section>
+
+  <!-- ==================== 06: VELOCITY (REDSHIFT) ==================== -->
+  <section class="slide" data-notes="2–3 min: First half of H0 = v / d. Velocity is the easy part: expanding space stretches light waves in flight, shifting recognizable atomic absorption lines toward longer (redder) wavelengths. We measure redshift to better than 0.1%.">
+    <div class="display cerulean" style="font-size:clamp(3.2rem, 5.4vw, 4.6rem); line-height:1;">v</div>
+    <div class="mono" style="font-size:0.86rem; letter-spacing:0.22em; color:var(--silver); margin:10px 0 36px;">REDSHIFT</div>
+    <svg viewBox="0 0 640 205" style="width:min(700px, 100%); height:auto; display:block;">
+      <defs>
+        <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#3f5efb"/>
+          <stop offset="28%" stop-color="#56b4d3"/>
+          <stop offset="54%" stop-color="#76c893"/>
+          <stop offset="78%" stop-color="#e8c27a"/>
+          <stop offset="100%" stop-color="#c84b59"/>
+        </linearGradient>
+      </defs>
+      <text x="0" y="16" fill="#b6bdc9" font-size="13.5" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">REST</text>
+      <text x="640" y="16" fill="#838c9e" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">400 nm &rarr; 700 nm</text>
+      <rect x="0" y="28" width="640" height="36" fill="url(#specGrad)" opacity="0.92" />
+      <line x1="156" y1="28" x2="156" y2="64" stroke="#03050a" stroke-width="4"/>
+      <line x1="176" y1="28" x2="176" y2="64" stroke="#03050a" stroke-width="2.6"/>
+      <line x1="412" y1="28" x2="412" y2="64" stroke="#03050a" stroke-width="4.4"/>
+
+      <line x1="156" y1="64" x2="246" y2="140" stroke="rgba(245,241,232,0.35)" stroke-dasharray="3 5" stroke-width="1.3"/>
+      <line x1="412" y1="64" x2="502" y2="140" stroke="rgba(245,241,232,0.35)" stroke-dasharray="3 5" stroke-width="1.3"/>
+      <text x="328" y="106" fill="#e8c27a" font-size="14" text-anchor="middle" font-family="IBM Plex Mono, monospace">&Delta;&lambda; &rarr;</text>
+
+      <text x="0" y="130" fill="#b6bdc9" font-size="13.5" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">REDSHIFTED</text>
+      <rect x="0" y="142" width="640" height="36" fill="url(#specGrad)" opacity="0.92" />
+      <line x1="246" y1="142" x2="246" y2="178" stroke="#03050a" stroke-width="4"/>
+      <line x1="266" y1="142" x2="266" y2="178" stroke="#03050a" stroke-width="2.6"/>
+      <line x1="502" y1="142" x2="502" y2="178" stroke="#03050a" stroke-width="4.4"/>
+    </svg>
+  </section>
+
+  <!-- ==================== 07: DISTANCE (INVERSE SQUARE) ==================== -->
+  <section class="slide" data-notes="2–3 min: Second half of H0 = v / d. Distance is the bottleneck: light spreads out over expanding spheres, so apparent brightness falls as 1/d² (1, 1/4, 1/9 at d, 2d, 3d). Without knowing true luminosity L, a dim nearby star and a bright distant star look identical.">
+    <div class="display gold" style="font-size:clamp(3.2rem, 5.4vw, 4.6rem); line-height:1;">d</div>
+    <div class="mono" style="font-size:0.88rem; letter-spacing:0.16em; color:var(--silver); margin:10px 0 30px;">F = L / 4&pi;d²</div>
+    <svg viewBox="0 0 640 250" style="width:min(700px, 100%); height:auto; display:block;">
+      <defs>
+        <radialGradient id="starCore" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffdf8"/>
+          <stop offset="35%" stop-color="#e8c27a" stop-opacity="0.78"/>
+          <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <line x1="56" y1="125" x2="600" y2="42" stroke="rgba(245,241,232,0.2)" stroke-width="1.1"/>
+      <line x1="56" y1="125" x2="600" y2="208" stroke="rgba(245,241,232,0.2)" stroke-width="1.1"/>
+      <path d="M 215 76 A 168 168 0 0 1 215 174" fill="none" stroke="rgba(232,194,122,0.88)" stroke-width="2.4"/>
+      <path d="M 382 54 A 334 334 0 0 1 382 196" fill="none" stroke="rgba(232,194,122,0.52)" stroke-width="1.8"/>
+      <path d="M 550 36 A 500 500 0 0 1 550 214" fill="none" stroke="rgba(232,194,122,0.28)" stroke-width="1.4"/>
+      <circle cx="56" cy="125" r="28" fill="url(#starCore)"/>
+      <circle cx="56" cy="125" r="5" fill="#fffdf8"/>
+      <text x="219" y="60" fill="#e8c27a" font-size="18" text-anchor="middle" font-family="IBM Plex Mono, monospace">1</text>
+      <text x="386" y="40" fill="#e8c27a" font-size="18" text-anchor="middle" font-family="IBM Plex Mono, monospace">¼</text>
+      <text x="554" y="24" fill="#e8c27a" font-size="18" text-anchor="middle" font-family="IBM Plex Mono, monospace">⅑</text>
+      <text x="219" y="236" fill="#b6bdc9" font-size="14" text-anchor="middle" font-family="IBM Plex Mono, monospace">d</text>
+      <text x="386" y="236" fill="#b6bdc9" font-size="14" text-anchor="middle" font-family="IBM Plex Mono, monospace">2d</text>
+      <text x="554" y="236" fill="#b6bdc9" font-size="14" text-anchor="middle" font-family="IBM Plex Mono, monospace">3d</text>
+    </svg>
+  </section>
+
+  <!-- ==================== 08: THE DISTANCE LADDER ==================== -->
+  <section class="slide" data-notes="4 min: Three overlapping rungs across 6 equal logarithmic decades (1 kpc to 1,000 Mpc). Each rung calibrates the next—let's step through Rung I, Rung II, and Rung III one by one.">
+    <h2>The Distance Ladder</h2>
+    <svg id="ladderSvg" viewBox="0 0 1020 380" style="width:min(1040px, 100%); max-height:74vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 09: RUNG I — PARALLAX ==================== -->
+  <section class="slide" data-notes="3 min: Rung I begins with pure trigonometry: as Earth orbits the Sun (2 AU baseline), a nearby Cepheid appears to shift back and forth against distant background stars. Gaia measures these micro-arcsecond shifts directly—zero assumptions about stellar physics.">
+    <h2>Rung I &middot; Parallax</h2>
+    <svg viewBox="0 0 820 280" style="width:min(840px, 100%); max-height:62vh; height:auto; display:block;">
+      <!-- Earth orbit on left -->
+      <ellipse cx="96" cy="140" rx="22" ry="78" fill="none" stroke="rgba(130,198,226,0.45)" stroke-dasharray="4 5" stroke-width="1.3"/>
+      <circle cx="96" cy="140" r="8" fill="#e8c27a"/>
+      <circle cx="96" cy="62"  r="4.5" fill="#82c6e2"/>
+      <circle cx="96" cy="218" r="4.5" fill="#82c6e2"/>
+      <text x="96" y="44"  fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">JAN</text>
+      <text x="96" y="244" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">JUL</text>
+
+      <!-- Sightlines passing through nearby star to background sky -->
+      <line x1="96" y1="62"  x2="730" y2="176" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="96" y1="218" x2="730" y2="104" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="96" y1="140" x2="530" y2="140" stroke="rgba(245,241,232,0.14)" stroke-dasharray="3 5"/>
+
+      <!-- Nearby Cepheid at intersection (x=530, y=140) -->
+      <circle cx="530" cy="140" r="14" fill="rgba(232,194,122,0.22)"/>
+      <circle cx="530" cy="140" r="4.5" fill="#fffdf8"/>
+      <path d="M 436 123 A 96 96 0 0 0 436 140" fill="none" stroke="#e8c27a" stroke-width="1.8"/>
+      <text x="418" y="132" fill="#e8c27a" font-size="15" text-anchor="end" font-family="Outfit, sans-serif">p</text>
+
+      <!-- Background sky plane on right -->
+      <line x1="730" y1="36" x2="730" y2="244" stroke="rgba(245,241,232,0.2)" stroke-dasharray="2 5"/>
+      <circle cx="730" cy="104" r="4" fill="#82c6e2"/>
+      <circle cx="730" cy="176" r="4" fill="#82c6e2"/>
+      <line x1="744" y1="104" x2="744" y2="176" stroke="#e8c27a" stroke-width="1.2"/>
+      <text x="756" y="144" fill="#e8c27a" font-size="12" font-family="IBM Plex Mono, monospace">SHIFT</text>
+      <text x="730" y="24"  fill="#838c9e" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace">DISTANT SKY</text>
+    </svg>
+    <div class="mono" style="font-size:0.8rem; color:var(--silver); letter-spacing:0.16em; margin-top:6px;">GAIA SPACE TELESCOPE &middot; d = 1 / p</div>
+  </section>
+
+  <!-- ==================== 10: RUNG I — MEGAMASERS ==================== -->
+  <section class="slide" data-notes="3 min: Beyond Milky Way parallax, SH0ES uses eclipsing binaries in the Large Magellanic Cloud (50 kpc) and water megamasers orbiting a supermassive black hole in NGC 4258 (7.6 Mpc). Comparing their orbital speed (Doppler shift) with their angular drift across the sky yields a direct geometric distance.">
+    <h2>Rung I &middot; Megamasers</h2>
+    <svg viewBox="0 0 760 280" style="width:min(780px, 100%); max-height:62vh; height:auto; display:block;">
+      <defs>
+        <radialGradient id="bhHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="28%" stop-color="#03050a"/>
+          <stop offset="42%" stop-color="#e8c27a" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+        </radialGradient>
+        <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#82c6e2"/>
+        </marker>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e06d7a"/>
+        </marker>
+      </defs>
+      <!-- Outer & inner Keplerian disk rings -->
+      <ellipse cx="380" cy="140" rx="250" ry="44" fill="rgba(232,194,122,0.05)" stroke="rgba(232,194,122,0.45)" stroke-width="1.4"/>
+      <ellipse cx="380" cy="140" rx="170" ry="28" fill="none" stroke="rgba(245,241,232,0.16)" stroke-dasharray="3 6"/>
+      <!-- Black hole glow -->
+      <circle cx="380" cy="140" r="36" fill="url(#bhHalo)"/>
+      <circle cx="380" cy="140" r="11" fill="#03050a" stroke="rgba(232,194,122,0.8)" stroke-width="1.2"/>
+      <!-- Approaching maser (blueshifted) -->
+      <line x1="150" y1="140" x2="150" y2="188" stroke="#82c6e2" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+      <circle cx="150" cy="140" r="5" fill="#82c6e2"/>
+      <text x="150" y="80" fill="#82c6e2" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">APPROACHING</text>
+      <!-- Receding maser (redshifted) -->
+      <line x1="610" y1="140" x2="610" y2="92" stroke="#e06d7a" stroke-width="1.8" marker-end="url(#arrRed)"/>
+      <circle cx="610" cy="140" r="5" fill="#e06d7a"/>
+      <text x="610" y="212" fill="#e06d7a" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">RECEDING</text>
+      <!-- Front systemic maser -->
+      <circle cx="380" cy="184" r="4.5" fill="#fffdf8"/>
+      <text x="380" y="246" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">ORBITAL SPEED + ANGULAR DRIFT &rarr; 7.6 Mpc</text>
+    </svg>
+    <div class="mono gold" style="font-size:0.82rem; letter-spacing:0.16em; margin-top:4px;">NGC 4258 &middot; GEOMETRIC ANCHOR</div>
+  </section>
+
+  <!-- ==================== 11: RUNG II — CEPHEIDS ==================== -->
+  <section class="slide" data-notes="3 min: Rung II standard candle. Cepheid supergiants pulsate radially and obey the Leavitt law: longer pulsation period means higher mean luminosity. Measure the period (unaffected by distance) and Rung I anchors lock in the star's intrinsic brightness.">
+    <h2>Rung II &middot; Cepheids</h2>
+    <svg viewBox="0 0 640 330" style="width:min(680px, 100%); max-height:66vh; height:auto; display:block;">
+      <defs>
+        <radialGradient id="cephGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffef9"/>
+          <stop offset="38%" stop-color="#e8c27a" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <line x1="74" y1="278" x2="600" y2="278" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="74" y1="28" x2="74" y2="278" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="126" y1="246" x2="548" y2="62" stroke="rgba(232,194,122,0.55)" stroke-width="2"/>
+      <circle cx="176" cy="224" r="16" fill="url(#cephGlow)"/>
+      <circle cx="176" cy="224" r="3.5" fill="#fffef9"/>
+      <circle cx="336" cy="154" r="28" fill="url(#cephGlow)"/>
+      <circle cx="336" cy="154" r="5" fill="#fffef9"/>
+      <circle cx="496" cy="84" r="42" fill="url(#cephGlow)"/>
+      <circle cx="496" cy="84" r="7" fill="#fffef9"/>
+      <text x="92" y="48" fill="#e8c27a" font-size="13.5" text-anchor="start" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">LEAVITT LAW</text>
+      <text x="337" y="314" fill="#b6bdc9" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">LOG PERIOD</text>
+      <text x="26" y="153" fill="#b6bdc9" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 26 153)">MEAN LUMINOSITY</text>
+    </svg>
+  </section>
+
+  <!-- ==================== 12: WHY CEPHEIDS AREN'T ENOUGH (SCATTER PLOT) ==================== -->
+  <section class="slide" data-notes="3 min: Look at the actual physics of why we need Rung III: inside ~40 Mpc (where Cepheids are visible), local gravitational tugs ('peculiar velocities', ~300–500 km/s) scatter galaxies wildly around the line. Only past ~100 Mpc—where Type Ia supernovae shine—does smooth cosmic expansion dominate.">
+    <h2>Why Cepheids Aren't Enough</h2>
+    <svg id="peculiarSvg" viewBox="0 0 780 360" style="width:min(800px, 100%); max-height:68vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 13: RUNG III — TYPE IA SUPERNOVAE ==================== -->
+  <section class="slide" data-notes="3 min: Rung III standardizable candle. Type Ia supernovae outshine entire galaxies, visible deep in the smooth Hubble flow. After width and color standardization (the Phillips relation), their peak luminosities align tightly—and 42 nearby galaxies host both Cepheids and a Type Ia supernova to bridge Rung II to Rung III.">
+    <h2>Rung III &middot; Type Ia Supernovae</h2>
+    <svg viewBox="0 0 640 330" style="width:min(680px, 100%); max-height:64vh; height:auto; display:block;">
+      <line x1="74" y1="74" x2="600" y2="74" stroke="rgba(232,194,122,0.5)" stroke-dasharray="5 6" stroke-width="1.2"/>
+      <text x="598" y="56" fill="#e8c27a" font-size="13.5" text-anchor="end" font-family="IBM Plex Mono, monospace" letter-spacing="1.2">STANDARDIZED PEAK</text>
+      <line x1="74" y1="278" x2="600" y2="278" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="74" y1="28" x2="74" y2="278" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <path d="M 92 270 Q 140 256 174 134 Q 196 74 224 74 Q 270 80 322 156 Q 412 226 590 260" fill="none" stroke="rgba(245,241,232,0.28)" stroke-width="1.5"/>
+      <path d="M 92 270 Q 144 252 180 126 Q 202 77 230 77 Q 284 88 344 164 Q 434 232 590 257" fill="none" stroke="rgba(245,241,232,0.28)" stroke-width="1.5"/>
+      <path d="M 92 270 Q 142 254 177 130 Q 199 74 227 74 Q 276 83 332 160 Q 422 229 590 258" fill="none" stroke="#e8c27a" stroke-width="2.6"/>
+      <circle cx="227" cy="74" r="5.5" fill="#fffef9"/>
+      <text x="337" y="314" fill="#b6bdc9" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">TIME</text>
+      <text x="26" y="153" fill="#b6bdc9" font-size="13" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 26 153)">BRIGHTNESS</text>
+    </svg>
+    <div class="mono" style="font-size:0.82rem; color:var(--silver); letter-spacing:0.12em; margin-top:14px;">42 SHARED HOST GALAXIES</div>
+  </section>
+
+  <!-- ==================== 14: REAL DATA — THREE ANCHORS, ONE ANSWER ==================== -->
+  <section class="slide" data-notes="4 min: REAL PUBLISHED DATA (SH0ES, Riess et al. 2022). Each of the three completely independent Rung I geometric anchors—Milky Way Gaia parallax, LMC eclipsing binaries, and NGC 4258 megamasers—independently gives H0 ≈ 72.5–73.6. Combined: 73.04 ± 1.04 (~1.4% total error). That rules out any single bad anchor explaining the 9% gap.">
+    <h2>Three Anchors, One Answer</h2>
+    <svg id="anchorsDataSvg" viewBox="0 0 920 330" style="width:min(940px, 100%); max-height:68vh; height:auto; display:block;"></svg>
+    <div class="mono" style="font-size:0.76rem; color:var(--dim); letter-spacing:0.14em; margin-top:6px;">PUBLISHED SH0ES DATA (RIESS ET AL. 2022)</div>
+  </section>
+
+  <!-- ==================== 15: KEYNOTE BUILD — ONE ANCHOR SHIFT ==================== -->
+  <section class="slide" data-build="lab" data-notes="6–8 min PAYOFF: Start here with the local fit at 73.0. Pause and ask the class to PREDICT: 'If our ladder distances were off by ~8%, which way does the slope move?' Press → or Space ONCE to smoothly shift every supernova +8.3% farther away—watching the local fit land directly on Planck's 67.4 line.">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; width:min(820px, 100%); margin-bottom:10px;">
+      <div class="display" style="font-size:clamp(1.6rem, 2.6vw, 2.2rem);">One Anchor Shift</div>
+      <div id="labReadout" class="mono" style="font-size:0.9rem; letter-spacing:0.1em; color:var(--gold);">RUNG I: 0.0% &nbsp;&rarr;&nbsp; H₀ = 73.0</div>
+    </div>
+    <svg id="hubbleLabSvg" viewBox="0 0 780 430" style="width:min(840px, 100%); max-height:74vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== 16: WHERE COULD 9% HIDE? — CROWDING ==================== -->
+  <section class="slide" data-notes="3 min: One concrete visual of a local systematic: stellar crowding. Left: in a crowded distant galaxy, lower resolution blends a Cepheid with nearby background stars, making it look brighter (closer) and pushing H0 higher. Right: sharper resolution (like JWST, coming on Day III) separates the star cleanly. Also briefly mention dust, metallicity, and a local void.">
+    <h2>Where Could 9% Hide?</h2>
+    <div class="split-2" style="width:min(880px, 100%); margin-top:4px;">
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <svg viewBox="0 0 280 220" style="width:min(280px, 100%); max-height:42vh; height:auto;">
+          <defs>
+            <radialGradient id="blurBlob" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffef9" stop-opacity="0.95"/>
+              <stop offset="32%" stop-color="#e8c27a" stop-opacity="0.65"/>
+              <stop offset="68%" stop-color="#e8c27a" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="blurNeighbor" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e8c27a" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="140" cy="110" r="68" fill="url(#blurBlob)"/>
+          <circle cx="106" cy="90" r="38" fill="url(#blurNeighbor)"/>
+          <circle cx="176" cy="128" r="42" fill="url(#blurNeighbor)"/>
+          <circle cx="158" cy="78" r="32" fill="url(#blurNeighbor)"/>
+          <circle cx="140" cy="110" r="52" fill="none" stroke="rgba(232,194,122,0.65)" stroke-dasharray="4 5" stroke-width="1.2"/>
+        </svg>
+        <div class="display" style="font-size:1.55rem; margin-top:4px;">Blended</div>
+        <div class="mono" style="font-size:0.74rem; color:var(--gold); letter-spacing:0.12em; margin-top:4px;">LOOKS BRIGHTER &rarr; CLOSER</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <svg viewBox="0 0 280 220" style="width:min(280px, 100%); max-height:42vh; height:auto;">
+          <defs>
+            <radialGradient id="sharpStar" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffef9"/>
+              <stop offset="45%" stop-color="#e8c27a" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="140" cy="110" r="14" fill="url(#sharpStar)"/>
+          <circle cx="140" cy="110" r="3.5" fill="#fffef9"/>
+          <circle cx="106" cy="90" r="7" fill="url(#sharpStar)" opacity="0.65"/>
+          <circle cx="106" cy="90" r="2" fill="#f5f1e8"/>
+          <circle cx="176" cy="128" r="8" fill="url(#sharpStar)" opacity="0.7"/>
+          <circle cx="176" cy="128" r="2.2" fill="#f5f1e8"/>
+          <circle cx="158" cy="78" r="6" fill="url(#sharpStar)" opacity="0.55"/>
+          <circle cx="158" cy="78" r="1.8" fill="#f5f1e8"/>
+          <circle cx="140" cy="110" r="20" fill="none" stroke="rgba(130,198,226,0.75)" stroke-dasharray="3 4" stroke-width="1.2"/>
+        </svg>
+        <div class="display" style="font-size:1.55rem; margin-top:4px;">Resolved</div>
+        <div class="mono" style="font-size:0.74rem; color:var(--cerulean); letter-spacing:0.12em; margin-top:4px;">TRUE BRIGHTNESS</div>
+      </div>
+    </div>
+    <div class="mono" style="font-size:0.78rem; letter-spacing:0.18em; color:var(--dim); margin-top:34px;">
+      CROWDING &nbsp;&middot;&nbsp; DUST &nbsp;&middot;&nbsp; METALLICITY &nbsp;&middot;&nbsp; LOCAL VOID
+    </div>
+  </section>
+
+  <!-- ==================== 17: DAY II TRANSITION ==================== -->
+  <section class="slide" data-notes="1 min: Calm closing transition. Tomorrow we leave the distance ladder behind completely and measure H0 from the baby picture of the universe—the cosmic microwave background—which gives 67.4 ± 0.5.">
+    <div class="sub-tag cerulean" style="margin-bottom:18px;">Tomorrow</div>
+    <h1>The Early Universe</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--cerulean), transparent); margin:24px 0 20px;"></div>
+    <div class="mono cerulean" style="font-size:0.9rem; letter-spacing:0.18em;">DAY II &middot; 67.4 &plusmn; 0.5</div>
+  </section>
+
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">Speaker Notes &middot; Press P for separate window</div>
+  <p id="notesText"></p>
+</div>
+
+<div class="hud">
+  <button class="hud-btn" id="presenterBtn" title="Open Presenter Notes window (P)">P</button>
+  <button class="hud-btn" id="prevBtn">&larr;</button>
+  <span id="slideCounter">1 / 17</span>
+  <button class="hud-btn" id="nextBtn">&rarr;</button>
+</div>
+<div class="progress" id="progressBar"></div>
+
+<script>
+(() => {
+  // Subtle starfield
+  const bgCanvas = document.getElementById('cosmosBg');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgStars = [];
+  function initCosmos() {
+    bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
+    const count = Math.min(130, Math.floor((bgCanvas.width * bgCanvas.height) / 13000));
+    bgStars = Array.from({ length: count }, () => ({
+      x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+      r: Math.random() < 0.05 ? 1.25 : (Math.random() * 0.7 + 0.2),
+      alpha: Math.random() * 0.4 + 0.1, twinkle: Math.random() * Math.PI * 2,
+      speed: 0.004 + Math.random() * 0.008,
+      tint: Math.random() < 0.14 ? '#e8c27a' : (Math.random() < 0.16 ? '#82c6e2' : '#f5f1e8')
+    }));
+  }
+  function renderCosmos() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (const s of bgStars) {
+      s.twinkle += s.speed;
+      bgCtx.globalAlpha = s.alpha * (0.78 + 0.22 * Math.sin(s.twinkle));
+      bgCtx.fillStyle = s.tint;
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    }
+    bgCtx.globalAlpha = 1;
+    requestAnimationFrame(renderCosmos);
+  }
+  initCosmos(); window.addEventListener('resize', initCosmos); renderCosmos();
+
+  // Navigation + Presenter Notes + 2 Keynote Builds (Slide 4 Expansion & Slide 15 Lab)
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressBar');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let presenterWin = null, current = 0;
+  let expStep = 0;
+  let labStep = 0, labAnimVal = 0, labTarget = 0, labAnimating = false;
+
+  function syncPresenter() {
+    const note = slides[current].dataset.notes || '';
+    notesText.textContent = note;
+    if (presenterWin && !presenterWin.closed) {
+      const el = presenterWin.document.getElementById('pNote');
+      const num = presenterWin.document.getElementById('pSlide');
+      if (el) el.textContent = note;
+      if (num) num.textContent = `Day I · Slide ${current + 1} / ${slides.length}`;
+    }
+  }
+  function openPresenterWindow() {
+    if (presenterWin && !presenterWin.closed) { presenterWin.focus(); return; }
+    presenterWin = window.open('', 'HubblePresenterNotes', 'width=520,height=340');
+    if (!presenterWin) { notesDrawer.classList.toggle('open'); return; }
+    presenterWin.document.write(`<!DOCTYPE html><html><head><title>Presenter Notes — Day I</title><style>body{background:#080b14;color:#f5f1e8;font-family:-apple-system,sans-serif;padding:28px;line-height:1.65;}#pSlide{font-family:monospace;color:#e8c27a;font-size:13px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;}#pNote{font-size:17px;}</style></head><body><div id="pSlide"></div><div id="pNote"></div></body></html>`);
+    presenterWin.document.close(); syncPresenter();
+  }
+
+  function goTo(idx, fromBack = false) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => { const a = i === current; s.classList.toggle('active', a); s.inert = !a; });
+    const build = slides[current].dataset.build;
+    if (build === 'expansion') {
+      expStep = fromBack ? 1 : 0;
+      renderExpansion(expStep);
+    } else if (build === 'lab') {
+      labStep = fromBack ? 1 : 0;
+      labTarget = labStep === 1 ? 8.3 : 0;
+      labAnimVal = labTarget;
+      renderLab(labAnimVal);
+    }
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    syncPresenter();
+  }
+
+  function stepForward() {
+    const build = slides[current].dataset.build;
+    if (build === 'expansion' && expStep === 0) { expStep = 1; renderExpansion(1); return; }
+    if (build === 'lab' && labStep === 0) { labStep = 1; animateLabTo(8.3); return; }
+    goTo(current + 1, false);
+  }
+  function stepBackward() {
+    const build = slides[current].dataset.build;
+    if (build === 'expansion' && expStep === 1) { expStep = 0; renderExpansion(0); return; }
+    if (build === 'lab' && labStep === 1) { labStep = 0; animateLabTo(0); return; }
+    goTo(current - 1, true);
+  }
+
+  document.getElementById('prevBtn').onclick = stepBackward;
+  document.getElementById('nextBtn').onclick = stepForward;
+  document.getElementById('presenterBtn').onclick = openPresenterWindow;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); stepForward(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepBackward(); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(slides.length - 1);
+    else if (e.key.toLowerCase() === 'p') openPresenterWindow();
+    else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // Slide 02: Equal-Area Gaussians
+  (() => {
+    const svgEl = document.getElementById('gaussSvg');
+    const W = 960, baseY = 342, minH = 64, maxH = 78;
+    const xMap = v => 56 + ((v - minH) / (maxH - minH)) * (W - 112);
+    const hEarly = 176, hLate = 88;
+    const gFill = (m, s, h) => {
+      let d = `M ${xMap(minH)} ${baseY}`;
+      for (let v = minH; v <= maxH; v += 0.06) {
+        const z = (v - m) / s;
+        d += ` L ${xMap(v).toFixed(2)} ${(baseY - h * Math.exp(-0.5 * z * z)).toFixed(2)}`;
+      }
+      return d + ` L ${xMap(maxH)} ${baseY} Z`;
+    };
+    const gLine = (m, s, h) => {
+      let d = '';
+      for (let v = minH; v <= maxH; v += 0.06) {
+        const z = (v - m) / s;
+        d += (v === minH ? 'M ' : ' L ') + `${xMap(v).toFixed(2)} ${(baseY - h * Math.exp(-0.5 * z * z)).toFixed(2)}`;
+      }
+      return d;
+    };
+    const xEarly = xMap(67.4), xLate = xMap(73.0);
+    const yNum = 78, yTag = 104, ySpan = 62;
+    let svg = `
+      <defs>
+        <linearGradient id="earlyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#82c6e2" stop-opacity="0.34"/><stop offset="100%" stop-color="#82c6e2" stop-opacity="0.01"/></linearGradient>
+        <linearGradient id="lateFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e8c27a" stop-opacity="0.34"/><stop offset="100%" stop-color="#e8c27a" stop-opacity="0.01"/></linearGradient>
+      </defs>
+      <line x1="56" y1="${baseY}" x2="${W - 56}" y2="${baseY}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+    `;
+    for (let v = 64; v <= 78; v += 2) {
+      const x = xMap(v);
+      svg += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 7}" stroke="rgba(245,241,232,0.38)" stroke-width="1"/>`;
+      svg += `<text x="${x}" y="${baseY + 26}" fill="#b6bdc9" font-size="13.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    }
+    svg += `<text x="${W / 2}" y="392" fill="#838c9e" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">H₀ (km s⁻¹ Mpc⁻¹)</text>`;
+    svg += `<line x1="${xEarly}" y1="${yTag + 14}" x2="${xEarly}" y2="${baseY - hEarly - 8}" stroke="rgba(130,198,226,0.32)" stroke-dasharray="3 5" stroke-width="1"/>`;
+    svg += `<line x1="${xLate}" y1="${yTag + 14}" x2="${xLate}" y2="${baseY - hLate - 8}" stroke="rgba(232,194,122,0.32)" stroke-dasharray="3 5" stroke-width="1"/>`;
+    svg += `<path d="${gFill(67.4, 0.5, hEarly)}" fill="url(#earlyFill)"/><path d="${gLine(67.4, 0.5, hEarly)}" fill="none" stroke="#82c6e2" stroke-width="2.2"/>`;
+    svg += `<path d="${gFill(73.0, 1.0, hLate)}" fill="url(#lateFill)"/><path d="${gLine(73.0, 1.0, hLate)}" fill="none" stroke="#e8c27a" stroke-width="2.2"/>`;
+    svg += `<text x="${xEarly}" y="${yNum}" fill="#82c6e2" font-size="64" font-weight="200" letter-spacing="-1.5" text-anchor="middle" font-family="Outfit, sans-serif">67.4</text>`;
+    svg += `<text x="${xEarly}" y="${yTag}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">EARLY &middot; CMB (&plusmn;0.5)</text>`;
+    svg += `<text x="${xLate}" y="${yNum}" fill="#e8c27a" font-size="64" font-weight="200" letter-spacing="-1.5" text-anchor="middle" font-family="Outfit, sans-serif">73.0</text>`;
+    svg += `<text x="${xLate}" y="${yTag}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">LATE &middot; LADDER (&plusmn;1.0)</text>`;
+    const s1 = xEarly + 86, s2 = xLate - 86;
+    svg += `<line x1="${s1}" y1="${ySpan}" x2="${s2}" y2="${ySpan}" stroke="#e06d7a" stroke-width="1.3"/>`;
+    svg += `<line x1="${s1}" y1="${ySpan - 5}" x2="${s1}" y2="${ySpan + 5}" stroke="#e06d7a" stroke-width="1.3"/>`;
+    svg += `<line x1="${s2}" y1="${ySpan - 5}" x2="${s2}" y2="${ySpan + 5}" stroke="#e06d7a" stroke-width="1.3"/>`;
+    svg += `<text x="${(s1 + s2) / 2}" y="${ySpan - 12}" fill="#e06d7a" font-size="13.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.2">~9% &middot; ~5σ</text>`;
+    svgEl.innerHTML = svg;
+  })();
+
+  // Slide 03: Precision Collapse (1980s → 2001 → Today)
+  (() => {
+    const svgEl = document.getElementById('historySvg');
+    const padL = 150, padR = 54, W = 900, baseY = 264;
+    const xMap = v => padL + ((v - 45) / 60) * (W - padL - padR);
+
+    let svg = `
+      <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+    `;
+    for (const v of [50, 60, 70, 80, 90, 100]) {
+      const x = xMap(v);
+      svg += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 7}" stroke="rgba(245,241,232,0.38)"/>`;
+      svg += `<text x="${x}" y="${baseY + 26}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    }
+    svg += `<text x="${(padL + W - padR) / 2}" y="314" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">H₀ (km s⁻¹ Mpc⁻¹)</text>`;
+
+    // 1980s: 50 – 100
+    svg += `<text x="${padL - 24}" y="68" fill="#838c9e" font-size="15" text-anchor="end" font-family="IBM Plex Mono, monospace">1980s</text>`;
+    svg += `<rect x="${xMap(50)}" y="50" width="${xMap(100) - xMap(50)}" height="24" fill="rgba(245,241,232,0.08)" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>`;
+    svg += `<text x="${xMap(75)}" y="66" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">50 – 100  (FACTOR OF 2)</text>`;
+
+    // 2001: 72 ± 8
+    svg += `<text x="${padL - 24}" y="144" fill="#b6bdc9" font-size="15" text-anchor="end" font-family="IBM Plex Mono, monospace">2001</text>`;
+    svg += `<rect x="${xMap(64)}" y="126" width="${xMap(80) - xMap(64)}" height="24" fill="rgba(232,194,122,0.14)" stroke="rgba(232,194,122,0.65)" stroke-width="1.2"/>`;
+    svg += `<circle cx="${xMap(72)}" cy="138" r="4" fill="#fffdf8"/>`;
+    svg += `<text x="${xMap(80) + 14}" y="142" fill="#b6bdc9" font-size="12.5" font-family="IBM Plex Mono, monospace">72 &plusmn; 8  (HST)</text>`;
+
+    // Today: 67.4 ± 0.5 vs 73.0 ± 1.0
+    svg += `<text x="${padL - 24}" y="220" fill="#f5f1e8" font-size="15" text-anchor="end" font-family="IBM Plex Mono, monospace">TODAY</text>`;
+    svg += `<rect x="${xMap(66.9)}" y="202" width="${xMap(67.9) - xMap(66.9)}" height="24" fill="rgba(130,198,226,0.55)" stroke="#82c6e2" stroke-width="1.4"/>`;
+    svg += `<rect x="${xMap(72.0)}" y="202" width="${xMap(74.0) - xMap(72.0)}" height="24" fill="rgba(232,194,122,0.55)" stroke="#e8c27a" stroke-width="1.4"/>`;
+    svg += `<text x="${xMap(66.9) - 12}" y="218" fill="#82c6e2" font-size="12.5" text-anchor="end" font-family="IBM Plex Mono, monospace">67.4</text>`;
+    svg += `<text x="${xMap(74.0) + 14}" y="218" fill="#e8c27a" font-size="12.5" font-family="IBM Plex Mono, monospace">73.0  (~1% PRECISION)</text>`;
+
+    svgEl.innerHTML = svg;
+  })();
+
+  // Slide 04: Expansion Diagram with 1-tap Frame Shift (Proves No Center)
+  const expSvg = document.getElementById('expansionSvg');
+  const expTag = document.getElementById('expTag');
+  const expGalaxies = [
+    { x: 450, y: 220 }, // 0: Center (Observer A)
+    { x: 560, y: 185 }, // 1: Right-upper (Observer B)
+    { x: 352, y: 170 }, { x: 486, y: 312 }, { x: 332, y: 288 },
+    { x: 618, y: 274 }, { x: 272, y: 228 }, { x: 444, y: 112 },
+    { x: 584, y: 108 }, { x: 320, y: 108 }, { x: 642, y: 174 },
+    { x: 392, y: 342 }, { x: 540, y: 346 }
+  ];
+
+  function renderExpansion(step) {
+    const obsIdx = step === 0 ? 0 : 1;
+    const obs = expGalaxies[obsIdx];
+    expTag.textContent = step === 0 ? 'OBSERVER A' : 'OBSERVER B · SAME SLOPE, NO CENTER';
+
+    let svg = `
+      <defs>
+        <radialGradient id="galGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fffdf8"/><stop offset="40%" stop-color="#e8c27a" stop-opacity="0.55"/><stop offset="100%" stop-color="#e8c27a" stop-opacity="0"/>
+        </radialGradient>
+        <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e8c27a"/>
+        </marker>
+      </defs>
+    `;
+
+    [72, 144, 216].forEach(r => {
+      svg += `<circle cx="${obs.x}" cy="${obs.y}" r="${r}" fill="none" stroke="rgba(245,241,232,0.10)" stroke-dasharray="3 6"/>`;
+    });
+
+    expGalaxies.forEach((g, i) => {
+      if (i !== obsIdx) {
+        const dx = g.x - obs.x, dy = g.y - obs.y;
+        const vx = dx * 0.21, vy = dy * 0.21;
+        svg += `<line x1="${g.x}" y1="${g.y}" x2="${(g.x + vx).toFixed(1)}" y2="${(g.y + vy).toFixed(1)}" stroke="#e8c27a" stroke-width="1.6" marker-end="url(#arrowGold)"/>`;
+        svg += `<circle cx="${g.x}" cy="${g.y}" r="8.5" fill="url(#galGlow)"/><circle cx="${g.x}" cy="${g.y}" r="3" fill="#fffdf8"/>`;
+      }
+    });
+
+    svg += `<circle cx="${obs.x}" cy="${obs.y}" r="12" fill="none" stroke="#82c6e2" stroke-width="1.4"/>`;
+    svg += `<circle cx="${obs.x}" cy="${obs.y}" r="4.5" fill="#82c6e2"/>`;
+    svg += `<text x="${obs.x}" y="${obs.y + 28}" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${step === 0 ? 'A' : 'B'}</text>`;
+    expSvg.innerHTML = svg;
+  }
+  renderExpansion(0);
+
+  // Slide 08: Equal-Decade Distance Ladder
+  (() => {
+    const svgEl = document.getElementById('ladderSvg');
+    const padL = 70, padR = 70, W = 1020, yAxis = 326;
+    const logToX = logMpc => padL + ((logMpc - (-3)) / 6) * (W - padL - padR);
+    const x1a = logToX(-3.0), x1b = logToX(0.88), x2a = logToX(-1.30), x2b = logToX(1.60), x3a = logToX(0.88), x3b = logToX(3.0);
+    const y1 = 256, y2 = 162, y3 = 68;
+    let svg = `
+      <rect x="${x2a}" y="${y2}" width="${x1b - x2a}" height="${y1 - y2}" fill="rgba(130,198,226,0.08)"/>
+      <rect x="${x3a}" y="${y3}" width="${x2b - x3a}" height="${y2 - y3}" fill="rgba(130,198,226,0.08)"/>
+      <line x1="${padL}" y1="${yAxis}" x2="${W - padR}" y2="${yAxis}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+    `;
+    const decades = [
+      { log: -3, lbl: '1 kpc' }, { log: -2, lbl: '10 kpc' }, { log: -1, lbl: '100 kpc' },
+      { log: 0, lbl: '1 Mpc' }, { log: 1, lbl: '10 Mpc' }, { log: 2, lbl: '100 Mpc' }, { log: 3, lbl: '1,000 Mpc' }
+    ];
+    for (const d of decades) {
+      const x = logToX(d.log);
+      svg += `<line x1="${x}" y1="${yAxis}" x2="${x}" y2="${yAxis + 7}" stroke="rgba(245,241,232,0.4)"/><line x1="${x}" y1="36" x2="${x}" y2="${yAxis}" stroke="rgba(245,241,232,0.05)"/>`;
+      svg += `<text x="${x}" y="${yAxis + 28}" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">${d.lbl}</text>`;
+    }
+    svg += `<text x="${(x2a + x1b) / 2}" y="${(y1 + y2) / 2 + 4}" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1">OVERLAP · CALIBRATES CEPHEIDS</text>`;
+    svg += `<text x="${(x3a + x2b) / 2}" y="${(y2 + y3) / 2 + 4}" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1">42 HOSTS</text>`;
+    const rungs = [
+      { x1: x1a, x2: x1b, y: y1, title: '1. Geometry', sub: 'Parallax · LMC · NGC 4258', place: 'below' },
+      { x1: x2a, x2: x2b, y: y2, title: '2. Cepheids', sub: 'Nearby Galaxies', place: 'above' },
+      { x1: x3a, x2: x3b, y: y3, title: '3. Type Ia Supernovae', sub: 'Hubble Flow', place: 'above' }
+    ];
+    for (const r of rungs) {
+      const mx = (r.x1 + r.x2) / 2;
+      svg += `<line x1="${r.x1}" y1="${r.y}" x2="${r.x2}" y2="${r.y}" stroke="#e8c27a" stroke-width="3" stroke-linecap="round"/>`;
+      svg += `<circle cx="${r.x1}" cy="${r.y}" r="4.5" fill="#fffdf8"/><circle cx="${r.x2}" cy="${r.y}" r="4.5" fill="#fffdf8"/>`;
+      if (r.place === 'below') {
+        svg += `<text x="${mx}" y="${r.y + 28}" fill="#f5f1e8" font-size="20" font-weight="300" text-anchor="middle" font-family="Outfit, sans-serif">${r.title}</text>`;
+        svg += `<text x="${mx}" y="${r.y + 46}" fill="#e8c27a" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${r.sub}</text>`;
+      } else {
+        svg += `<text x="${mx}" y="${r.y - 26}" fill="#f5f1e8" font-size="20" font-weight="300" text-anchor="middle" font-family="Outfit, sans-serif">${r.title}</text>`;
+        svg += `<text x="${mx}" y="${r.y - 10}" fill="#e8c27a" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${r.sub}</text>`;
+      }
+    }
+    svgEl.innerHTML = svg;
+  })();
+
+  // Slide 12: Peculiar Velocities vs Smooth Hubble Flow (Scatter Plot)
+  (() => {
+    const svgEl = document.getElementById('peculiarSvg');
+    const padL = 74, padR = 28, padT = 24, padB = 54, W = 780, H = 360;
+    const maxD = 260, maxV = 20000;
+    const sx = d => padL + (d / maxD) * (W - padL - padR);
+    const sy = v => H - padB - (v / maxV) * (H - padT - padB);
+
+    // Noisy nearby galaxies (< 45 Mpc, large relative scatter from peculiar velocities)
+    const nearby = [
+      { d: 8,  v: 1350 }, { d: 12, v: 260 }, { d: 15, v: 1920 }, { d: 19, v: 880 },
+      { d: 22, v: 2450 }, { d: 26, v: 1120 }, { d: 31, v: 3100 }, { d: 36, v: 1950 },
+      { d: 40, v: 3650 }
+    ];
+    // Smooth Hubble flow (> 90 Mpc, tight around v = 73 d)
+    const far = [
+      { d: 95,  v: 7100 }, { d: 118, v: 8550 }, { d: 142, v: 10450 },
+      { d: 168, v: 12200 }, { d: 196, v: 14400 }, { d: 222, v: 16150 },
+      { d: 248, v: 18150 }
+    ];
+
+    let svg = `
+      <!-- Cepheid zone (< 45 Mpc) -->
+      <rect x="${sx(0)}" y="${padT}" width="${sx(45) - sx(0)}" height="${H - padT - padB}" fill="rgba(224,109,122,0.10)"/>
+      <line x1="${sx(45)}" y1="${padT}" x2="${sx(45)}" y2="${H - padB}" stroke="rgba(224,109,122,0.45)" stroke-dasharray="4 5"/>
+      <text x="${sx(45) + 10}" y="${padT + 18}" fill="#e06d7a" font-size="11.5" font-family="IBM Plex Mono, monospace">&lt; 40 Mpc · PECULIAR VELOCITY NOISE</text>
+
+      <!-- Axes -->
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <!-- Reference v = 73 d line -->
+      <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(260)}" y2="${sy(73 * 260)}" stroke="rgba(232,194,122,0.55)" stroke-width="1.8"/>
+      <text x="${sx(200)}" y="${sy(73 * 200) + 28}" fill="#e8c27a" font-size="12" font-family="IBM Plex Mono, monospace">SMOOTH HUBBLE FLOW</text>
+    `;
+
+    for (const d of [0, 50, 100, 150, 200, 250]) {
+      svg += `<text x="${sx(d)}" y="${H - padB + 22}" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">${d}</text>`;
+    }
+    for (const v of [0, 5000, 10000, 15000]) {
+      svg += `<text x="${padL - 12}" y="${sy(v) + 4}" fill="#b6bdc9" font-size="12" text-anchor="end" font-family="IBM Plex Mono, monospace">${v / 1000}k</text>`;
+    }
+    svg += `<text x="${(padL + W - padR) / 2}" y="${H - 10}" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">DISTANCE d (Mpc)</text>`;
+    svg += `<text x="18" y="${(padT + H - padB) / 2}" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 18 ${(padT + H - padB) / 2})">VELOCITY v (km s⁻¹)</text>`;
+
+    for (const p of nearby) {
+      svg += `<circle cx="${sx(p.d)}" cy="${sy(p.v)}" r="4" fill="#e06d7a"/>`;
+    }
+    for (const p of far) {
+      svg += `<circle cx="${sx(p.d)}" cy="${sy(p.v)}" r="4.2" fill="#fffdf8" stroke="#e8c27a" stroke-width="1.5"/>`;
+    }
+    svgEl.innerHTML = svg;
+  })();
+
+  // Slide 14: Real Published SH0ES Anchor-by-Anchor Data (Riess et al. 2022)
+  (() => {
+    const svgEl = document.getElementById('anchorsDataSvg');
+    const padL = 270, padR = 56, W = 920, baseY = 266;
+    const xMap = v => padL + ((v - 65) / 13) * (W - padL - padR);
+    const rows = [
+      { label: 'Milky Way (Gaia)',  val: 73.0,  err: 1.3,  col: '#e8c27a', y: 58 },
+      { label: 'LMC (Binaries)',    val: 73.6,  err: 1.3,  col: '#e8c27a', y: 112 },
+      { label: 'NGC 4258 (Masers)', val: 72.5,  err: 1.5,  col: '#e8c27a', y: 166 },
+      { label: 'Combined SH0ES',    val: 73.04, err: 1.04, col: '#fffdf8', y: 226, bold: true }
+    ];
+    let svg = `
+      <rect x="${xMap(66.9)}" y="24" width="${xMap(67.9) - xMap(66.9)}" height="${baseY - 24}" fill="rgba(130,198,226,0.14)"/>
+      <line x1="${xMap(67.4)}" y1="24" x2="${xMap(67.4)}" y2="${baseY}" stroke="#82c6e2" stroke-dasharray="4 5" stroke-width="1.3"/>
+      <text x="${xMap(67.4)}" y="16" fill="#82c6e2" font-size="11.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">CMB 67.4</text>
+      <line x1="${padL}" y1="196" x2="${W - padR}" y2="196" stroke="rgba(245,241,232,0.12)" stroke-dasharray="3 5"/>
+      <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+    `;
+    for (let v = 66; v <= 78; v += 2) {
+      const x = xMap(v);
+      svg += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 7}" stroke="rgba(245,241,232,0.38)"/>`;
+      svg += `<text x="${x}" y="${baseY + 26}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    }
+    svg += `<text x="${(padL + W - padR) / 2}" y="318" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">H₀ (km s⁻¹ Mpc⁻¹)</text>`;
+    for (const r of rows) {
+      const cx = xMap(r.val), x1 = xMap(r.val - r.err), x2 = xMap(r.val + r.err);
+      svg += `<text x="${padL - 22}" y="${r.y + 5}" fill="${r.bold ? '#e8c27a' : '#f5f1e8'}" font-size="${r.bold ? 16 : 15}" font-weight="${r.bold ? 400 : 300}" text-anchor="end" font-family="Outfit, sans-serif">${r.label}</text>`;
+      svg += `<line x1="${x1}" y1="${r.y}" x2="${x2}" y2="${r.y}" stroke="${r.bold ? '#e8c27a' : r.col}" stroke-width="${r.bold ? 3 : 2.2}"/>`;
+      svg += `<line x1="${x1}" y1="${r.y - 6}" x2="${x1}" y2="${r.y + 6}" stroke="${r.bold ? '#e8c27a' : r.col}" stroke-width="1.5"/>`;
+      svg += `<line x1="${x2}" y1="${r.y - 6}" x2="${x2}" y2="${r.y + 6}" stroke="${r.bold ? '#e8c27a' : r.col}" stroke-width="1.5"/>`;
+      svg += `<circle cx="${cx}" cy="${r.y}" r="${r.bold ? 5.5 : 4.5}" fill="#fffdf8" stroke="#e8c27a" stroke-width="2"/>`;
+      svg += `<text x="${x2 + 12}" y="${r.y + 4}" fill="${r.bold ? '#e8c27a' : '#b6bdc9'}" font-size="12" font-family="IBM Plex Mono, monospace">${r.val.toFixed(r.bold ? 2 : 1)} &plusmn; ${r.err.toFixed(r.bold ? 2 : 1)}</text>`;
+    }
+    svgEl.innerHTML = svg;
+  })();
+
+  // Slide 15: Keynote Build Calibration Shift
+  const snData = [
+    { d: 42, v: 3150 }, { d: 68, v: 4860 }, { d: 95, v: 7060 }, { d: 124, v: 8940 },
+    { d: 155, v: 11420 }, { d: 188, v: 13580 }, { d: 215, v: 15880 }, { d: 248, v: 17960 },
+    { d: 282, v: 20700 }, { d: 318, v: 23140 }, { d: 350, v: 25620 }, { d: 385, v: 28060 }
+  ];
+  const labSvg = document.getElementById('hubbleLabSvg');
+  const labReadout = document.getElementById('labReadout');
+
+  function animateLabTo(target) {
+    labTarget = target;
+    if (labAnimating) return;
+    labAnimating = true;
+    const step = () => {
+      const diff = labTarget - labAnimVal;
+      if (Math.abs(diff) < 0.04) { labAnimVal = labTarget; renderLab(labAnimVal); labAnimating = false; return; }
+      labAnimVal += diff * 0.12;
+      renderLab(labAnimVal);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function renderLab(errPct) {
+    const f = 1 + errPct / 100;
+    const pts = snData.map(p => ({ d: p.d * f, errD: p.d * f * 0.045, v: p.v }));
+    let num = 0, den = 0;
+    for (const p of pts) { num += p.d * p.v; den += p.d * p.d; }
+    const H0 = num / den;
+    const shifted = errPct > 4.1;
+    labReadout.style.color = shifted ? 'var(--cerulean)' : 'var(--gold)';
+    labReadout.innerHTML = `RUNG I: ${errPct > 0.05 ? '+' : ''}${errPct.toFixed(1)}% &nbsp;&rarr;&nbsp; H₀ = ${H0.toFixed(1)}`;
+
+    const padL = 74, padR = 28, padT = 26, padB = 54, W = 780, H = 430, maxD = 450, maxV = 32000;
+    const sx = d => padL + (d / maxD) * (W - padL - padR);
+    const sy = v => H - padB - (v / maxV) * (H - padT - padB);
+    let svg = `<text x="${padL + 12}" y="${padT + 14}" fill="#838c9e" font-size="12" font-family="IBM Plex Mono, monospace" letter-spacing="1.2">SIMULATED SNe Ia</text>`;
+    for (let d = 0; d <= 400; d += 100) {
+      const x = sx(d);
+      svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="rgba(245,241,232,0.08)"/>`;
+      svg += `<text x="${x}" y="${H - padB + 22}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${d}</text>`;
+    }
+    for (let v = 0; v <= 30000; v += 10000) {
+      const y = sy(v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(245,241,232,0.08)"/>`;
+      svg += `<text x="${padL - 12}" y="${y + 4}" fill="#b6bdc9" font-size="12.5" text-anchor="end" font-family="IBM Plex Mono, monospace">${v / 1000}k</text>`;
+    }
+    svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(245,241,232,0.38)" stroke-width="1.2"/>`;
+    svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(245,241,232,0.38)" stroke-width="1.2"/>`;
+    svg += `<text x="${(padL + W - padR) / 2}" y="${H - 10}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">DISTANCE d (Mpc)</text>`;
+    svg += `<text x="18" y="${(padT + H - padB) / 2}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 18 ${(padT + H - padB) / 2})">VELOCITY v (km s⁻¹)</text>`;
+    const dRef = Math.min(maxD, maxV / 67.4);
+    svg += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(dRef)}" y2="${sy(67.4 * dRef)}" stroke="#82c6e2" stroke-width="1.6" stroke-dasharray="5 6"/>`;
+    svg += `<text x="${sx(dRef) - 6}" y="${sy(67.4 * dRef) + 20}" fill="#82c6e2" font-size="12.5" text-anchor="end" font-family="IBM Plex Mono, monospace">CMB · 67.4</text>`;
+    const dEnd = Math.min(maxD, maxV / H0);
+    svg += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(dEnd)}" y2="${sy(H0 * dEnd)}" stroke="${shifted ? '#82c6e2' : '#e8c27a'}" stroke-width="2.2"/>`;
+    for (const p of pts) {
+      const cx = sx(p.d), cy = sy(p.v);
+      svg += `<line x1="${sx(Math.max(0, p.d - p.errD))}" y1="${cy}" x2="${sx(Math.min(maxD, p.d + p.errD))}" y2="${cy}" stroke="rgba(232,194,122,0.45)" stroke-width="1.2"/>`;
+      svg += `<circle cx="${cx}" cy="${cy}" r="4.2" fill="#fffdf8" stroke="#e8c27a" stroke-width="1.4"/>`;
+    }
+    labSvg.innerHTML = svg;
+  }
+
+  renderLab(0);
+  goTo(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Hubble Tension — Day III: Cross-Checks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #03050a;
+    --ivory: #f5f1e8;
+    --silver: #b6bdc9;
+    --dim: #838c9e;
+    --hair: rgba(245, 241, 232, 0.16);
+    --hair-hi: rgba(245, 241, 232, 0.36);
+    --gold: #e8c27a;
+    --cerulean: #82c6e2;
+    --rose: #e06d7a;
+    --sage: #8fd3b6;
+    --display: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --sans: "Outfit", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--void); color: var(--ivory);
+    font-family: var(--sans); font-weight: 300;
+    -webkit-font-smoothing: antialiased; user-select: none;
+  }
+  #cosmosBg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .atmosphere {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 52% at 74% 20%, rgba(44, 66, 108, 0.20), transparent 68%),
+      radial-gradient(ellipse 50% 42% at 22% 82%, rgba(162, 118, 54, 0.08), transparent 68%),
+      radial-gradient(circle at 50% 50%, transparent 50%, rgba(1, 2, 5, 0.78) 100%);
+  }
+  .deck { position: relative; z-index: 2; width: 100vw; height: 100vh; }
+  .slide {
+    position: absolute; inset: 0;
+    padding: clamp(28px, 4.5vh, 52px) clamp(32px, 6vw, 88px) clamp(36px, 5vh, 58px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  h1 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(3.2rem, 7vw, 6.2rem); line-height: 1.04; letter-spacing: -0.025em; text-align: center;
+  }
+  h2 {
+    font-family: var(--display); font-weight: 200;
+    font-size: clamp(1.9rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -0.015em;
+    text-align: center; margin-bottom: clamp(18px, 3vh, 34px);
+  }
+  .sub-tag {
+    font-family: var(--display); font-weight: 300; font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+    color: var(--gold); letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .gold { color: var(--gold); }
+  .cerulean { color: var(--cerulean); }
+  .sage { color: var(--sage); }
+  .mono { font-family: var(--mono); }
+  .display { font-family: var(--display); font-weight: 200; letter-spacing: -0.015em; }
+  .astrolabe { position: absolute; width: min(68vh, 600px); height: min(68vh, 600px); pointer-events: none; opacity: 0.34; }
+  .split-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 5vw, 84px); width: min(960px, 100%); align-items: center;
+  }
+  .hud {
+    position: fixed; right: 28px; bottom: 16px; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em;
+    color: var(--dim); opacity: 0.38; transition: opacity 0.25s ease;
+  }
+  .hud:hover { opacity: 1; }
+  .hud-btn {
+    background: none; border: none; color: inherit; font-family: inherit;
+    font-size: inherit; letter-spacing: inherit; cursor: pointer; padding: 2px 4px;
+  }
+  .hud-btn:hover { color: var(--ivory); }
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 1.5px;
+    background: linear-gradient(90deg, var(--gold), var(--sage));
+    opacity: 0.65; transition: width 0.4s ease; z-index: 30;
+  }
+  .notes-drawer {
+    position: fixed; left: 28px; bottom: 20px; width: min(460px, calc(100vw - 180px));
+    background: rgba(5, 8, 16, 0.94); border: 1px solid var(--hair-hi);
+    backdrop-filter: blur(12px); padding: 16px 20px; z-index: 40; display: none;
+  }
+  .notes-drawer.open { display: block; }
+  .notes-head {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+  }
+  .notes-drawer p { font-size: 0.86rem; color: var(--ivory); line-height: 1.55; }
+  @media (max-width: 700px) { .split-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<canvas id="cosmosBg"></canvas>
+<div class="atmosphere"></div>
+
+<div class="deck">
+
+  <!-- ==================== SLIDE 1: TITLE ==================== -->
+  <section class="slide active" data-notes="2 min: Day III asks the most grounded scientific question first: before we rewrite physics, could one of the measurements simply be biased? Let's test both sides with independent instruments.">
+    <svg class="astrolabe" viewBox="0 0 500 500" aria-hidden="true">
+      <circle cx="250" cy="250" r="236" fill="none" stroke="rgba(245,241,232,0.14)" stroke-width="0.7"/>
+      <circle cx="250" cy="250" r="184" fill="none" stroke="rgba(232,194,122,0.2)" stroke-width="0.7" stroke-dasharray="2 6"/>
+      <line x1="250" y1="6" x2="250" y2="30" stroke="rgba(232,194,122,0.45)" stroke-width="0.8"/>
+      <line x1="250" y1="470" x2="250" y2="494" stroke="rgba(232,194,122,0.45)" stroke-width="0.8"/>
+    </svg>
+    <h1>Cross-Checks</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); margin:24px 0 20px;"></div>
+    <div class="sub-tag">Day III &middot; Measurement Systematics</div>
+  </section>
+
+  <!-- ==================== SLIDE 2: TWO POSSIBILITIES ==================== -->
+  <section class="slide" data-notes="2 min: Keep the logic stark. Either a systematic error is hiding in one of the measurements (today), or ΛCDM is missing something (tomorrow).">
+    <div class="split-2" style="text-align:center;">
+      <div>
+        <div class="mono gold" style="font-size:0.78rem; letter-spacing:0.2em; margin-bottom:14px;">DAY III</div>
+        <div class="display" style="font-size:clamp(2.2rem, 4vw, 3.4rem);">Measurement<br>Bias</div>
+      </div>
+      <div style="opacity:0.42;">
+        <div class="mono cerulean" style="font-size:0.78rem; letter-spacing:0.2em; margin-bottom:14px;">DAY IV</div>
+        <div class="display" style="font-size:clamp(2.2rem, 4vw, 3.4rem);">New<br>Physics</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: JWST CHECKS HUBBLE ==================== -->
+  <section class="slide" data-notes="5 min: Remember stellar crowding from Day I? JWST observed the exact same Cepheids in supernova host galaxies with far sharper infrared vision—cleanly separating them from neighbors and cutting through dust. Result: JWST agrees with Hubble's Cepheid distances! Crowding was NOT causing the 9% gap.">
+    <h2>JWST Checks Hubble</h2>
+    <div class="display sage" style="font-size:clamp(3.6rem, 7vw, 6rem); line-height:1; margin:10px 0 20px;">&Delta;H<sub>0</sub> &approx; 0</div>
+    <div class="mono" style="font-size:0.84rem; letter-spacing:0.18em; color:var(--silver);">SHARPER INFRARED VISION &middot; SAME CEPHEID DISTANCES</div>
+  </section>
+
+  <!-- ==================== SLIDE 4: A SECOND LADDER (TRGB) ==================== -->
+  <section class="slide" data-notes="5 min: What if Cepheids themselves have an unknown quirk? Astronomers built a completely independent local ladder using the Tip of the Red Giant Branch (TRGB): aging red giants ignite helium in their cores at a sharp, predictable peak luminosity—and they live in sparse, dust-free galaxy halos.">
+    <h2>A Second Local Ladder: TRGB</h2>
+    <svg viewBox="0 0 640 330" style="width:min(660px, 100%); max-height:64vh; height:auto; display:block;">
+      <!-- HR diagram axes -->
+      <line x1="74" y1="276" x2="588" y2="276" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <line x1="74" y1="30" x2="74" y2="276" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+      <!-- Red giant branch rising to sharp tip -->
+      <path d="M 270 250 Q 345 190 420 78" fill="none" stroke="#e8c27a" stroke-width="22" stroke-linecap="round" opacity="0.18"/>
+      <path d="M 270 250 Q 345 190 420 78" fill="none" stroke="#e8c27a" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Sharp tip cutoff -->
+      <line x1="74" y1="78" x2="588" y2="78" stroke="#8fd3b6" stroke-dasharray="5 6" stroke-width="1.5"/>
+      <circle cx="420" cy="78" r="5.5" fill="#fffdf8" stroke="#8fd3b6" stroke-width="2"/>
+      <text x="586" y="64" fill="#8fd3b6" font-size="13" text-anchor="end" font-family="IBM Plex Mono, monospace">HELIUM FLASH CUTOFF</text>
+      <text x="330" y="312" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4">COLOR (HOTTER &larr; &rarr; COOLER)</text>
+      <text x="26" y="153" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.4" transform="rotate(-90 26 153)">LUMINOSITY</text>
+    </svg>
+  </section>
+
+  <!-- ==================== SLIDE 5: THE LANDSCAPE ==================== -->
+  <section class="slide" data-notes="6 min: Here is the real live debate in astronomy right now! SH0ES (Cepheids) holds firm at 73.0 ± 1.0. Wendy Freedman's CCHP team (TRGB / JAGB with JWST) lands closer to ~69.8 ± 1.7—statistically consistent with BOTH Planck and SH0ES! Meanwhile water megamasers (pure geometry, no ladder) sit at 73.9 ± 3.0. Notice: the tension is real, yet the local picture isn't 100% unanimous.">
+    <h2>The Measurements Compared</h2>
+    <svg id="landscapeSvg" viewBox="0 0 920 340" style="width:min(940px, 100%); max-height:68vh; height:auto; display:block;"></svg>
+  </section>
+
+  <!-- ==================== SLIDE 6: GRAVITATIONAL LENSING ==================== -->
+  <section class="slide" data-notes="4 min: Another completely ladder-free local check: strong gravitational lensing. Light from a flickering distant quasar bends around a massive foreground galaxy along two paths of different lengths. Measuring the time delay (days to months) between flickers directly gives absolute distance—no standard candles at all.">
+    <h2>Gravitational Lensing</h2>
+    <svg viewBox="0 0 820 260" style="width:min(840px, 100%); max-height:60vh; height:auto; display:block;">
+      <!-- Quasar on right -->
+      <circle cx="744" cy="130" r="6" fill="#fffdf8"/>
+      <text x="744" y="162" fill="#e8c27a" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">QUASAR</text>
+      <!-- Lens galaxy in middle -->
+      <ellipse cx="420" cy="130" rx="26" ry="14" fill="rgba(232,194,122,0.22)" stroke="#e8c27a" stroke-width="1.2" transform="rotate(-18 420 130)"/>
+      <text x="420" y="170" fill="#b6bdc9" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">LENS GALAXY</text>
+      <!-- Observer on left -->
+      <circle cx="76" cy="130" r="5" fill="#82c6e2"/>
+      <text x="76" y="162" fill="#82c6e2" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace">OBSERVER</text>
+      <!-- Two bent light paths -->
+      <path d="M 744 130 Q 420 18 76 130" fill="none" stroke="#e8c27a" stroke-width="2"/>
+      <path d="M 744 130 Q 420 218 76 130" fill="none" stroke="#82c6e2" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="420" y="48" fill="#e8c27a" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">LONGER PATH (t + &Delta;t)</text>
+      <text x="420" y="226" fill="#82c6e2" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">SHORTER PATH (t)</text>
+    </svg>
+    <div class="mono" style="font-size:0.82rem; color:var(--silver); letter-spacing:0.14em; margin-top:10px;">TIME DELAY &Delta;t &rarr; DIRECT DISTANCE (NO LADDER)</div>
+  </section>
+
+  <!-- ==================== SLIDE 7: EARLY UNIVERSE WITHOUT PLANCK ==================== -->
+  <section class="slide" data-notes="4 min: Could the Planck satellite itself be wrong? No—we can throw Planck out completely! Measuring the same frozen 147 Mpc sound horizon in modern 3D galaxy maps (DESI / BOSS BAO) combined with Big Bang element abundances (BBN) independently gives H0 ≈ 67–68.">
+    <h2>Early Universe Without Planck</h2>
+    <div class="display cerulean" style="font-size:clamp(3.6rem, 7vw, 6rem); line-height:1; margin:10px 0 20px;">67 – 68</div>
+    <div class="mono" style="font-size:0.84rem; letter-spacing:0.18em; color:var(--silver);">GALAXY CLUSTERING (DESI BAO) + BIG BANG NUCLEOSYNTHESIS</div>
+  </section>
+
+  <!-- ==================== SLIDE 8: DAY IV TRANSITION ==================== -->
+  <section class="slide" data-notes="2 min: Summary of Day III: JWST ruled out simple Cepheid crowding; BAO+BBN confirmed ~67–68 without Planck; TRGB leaves a narrow debate near ~70, but hasn't erased the tension. Tomorrow: what if both measurements are right and our model universe (ΛCDM) is missing something?">
+    <div class="sub-tag cerulean" style="margin-bottom:18px;">Tomorrow</div>
+    <h1>New Physics?</h1>
+    <div style="width:64px; height:1px; background:linear-gradient(90deg, transparent, var(--cerulean), transparent); margin:24px 0 20px;"></div>
+    <div class="mono cerulean" style="font-size:0.9rem; letter-spacing:0.18em;">DAY IV &middot; MODIFYING &Lambda;CDM</div>
+  </section>
+
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">Speaker Notes &middot; Press P for separate window</div>
+  <p id="notesText"></p>
+</div>
+
+<div class="hud">
+  <button class="hud-btn" id="presenterBtn" title="Open Presenter Notes window (P)">P</button>
+  <button class="hud-btn" id="prevBtn">&larr;</button>
+  <span id="slideCounter">1 / 8</span>
+  <button class="hud-btn" id="nextBtn">&rarr;</button>
+</div>
+<div class="progress" id="progressBar"></div>
+
+<script>
+(() => {
+  // Subtle starfield
+  const bgCanvas = document.getElementById('cosmosBg');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgStars = [];
+  function initCosmos() {
+    bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight;
+    const count = Math.min(130, Math.floor((bgCanvas.width * bgCanvas.height) / 13000));
+    bgStars = Array.from({ length: count }, () => ({
+      x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+      r: Math.random() < 0.05 ? 1.25 : (Math.random() * 0.7 + 0.2),
+      alpha: Math.random() * 0.4 + 0.1, twinkle: Math.random() * Math.PI * 2,
+      speed: 0.004 + Math.random() * 0.008,
+      tint: Math.random() < 0.14 ? '#e8c27a' : (Math.random() < 0.16 ? '#82c6e2' : '#f5f1e8')
+    }));
+  }
+  function renderCosmos() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    for (const s of bgStars) {
+      s.twinkle += s.speed;
+      bgCtx.globalAlpha = s.alpha * (0.78 + 0.22 * Math.sin(s.twinkle));
+      bgCtx.fillStyle = s.tint;
+      bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+    }
+    bgCtx.globalAlpha = 1;
+    requestAnimationFrame(renderCosmos);
+  }
+  initCosmos(); window.addEventListener('resize', initCosmos); renderCosmos();
+
+  // Navigation + Presenter Notes
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressBar');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  let presenterWin = null, current = 0;
+
+  function syncPresenter() {
+    const note = slides[current].dataset.notes || '';
+    notesText.textContent = note;
+    if (presenterWin && !presenterWin.closed) {
+      const el = presenterWin.document.getElementById('pNote');
+      const num = presenterWin.document.getElementById('pSlide');
+      if (el) el.textContent = note;
+      if (num) num.textContent = `Day III · Slide ${current + 1} / ${slides.length}`;
+    }
+  }
+  function openPresenterWindow() {
+    if (presenterWin && !presenterWin.closed) { presenterWin.focus(); return; }
+    presenterWin = window.open('', 'HubblePresenterNotes', 'width=520,height=340');
+    if (!presenterWin) { notesDrawer.classList.toggle('open'); return; }
+    presenterWin.document.write(`<!DOCTYPE html><html><head><title>Presenter Notes — Day III</title><style>body{background:#080b14;color:#f5f1e8;font-family:-apple-system,sans-serif;padding:28px;line-height:1.65;}#pSlide{font-family:monospace;color:#e8c27a;font-size:13px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;}#pNote{font-size:17px;}</style></head><body><div id="pSlide"></div><div id="pNote"></div></body></html>`);
+    presenterWin.document.close(); syncPresenter();
+  }
+  function goTo(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => { const a = i === current; s.classList.toggle('active', a); s.inert = !a; });
+    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    progressEl.style.width = `${((current + 1) / slides.length) * 100}%`;
+    syncPresenter();
+  }
+  document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+  document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+  document.getElementById('presenterBtn').onclick = openPresenterWindow;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(slides.length - 1);
+    else if (e.key.toLowerCase() === 'p') openPresenterWindow();
+    else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // Slide 5: Measurement Landscape Whisker Plot
+  (() => {
+    const svgEl = document.getElementById('landscapeSvg');
+    const padL = 260, padR = 50, W = 920, baseY = 278;
+    const xMap = v => padL + ((v - 64) / 14) * (W - padL - padR);
+
+    const rows = [
+      { label: 'Planck CMB (Early)',  val: 67.4, err: 0.5, col: '#82c6e2', y: 54 },
+      { label: 'DESI BAO + BBN',      val: 67.9, err: 0.8, col: '#82c6e2', y: 108 },
+      { label: 'CCHP (TRGB / JWST)',  val: 69.8, err: 1.7, col: '#8fd3b6', y: 162 },
+      { label: 'SH0ES (Cepheids)',    val: 73.0, err: 1.0, col: '#e8c27a', y: 216 },
+      { label: 'Megamasers',          val: 73.9, err: 3.0, col: '#e8c27a', y: 260 }
+    ];
+
+    let svg = `
+      <!-- Early & Late reference bands -->
+      <rect x="${xMap(66.9)}" y="24" width="${xMap(67.9) - xMap(66.9)}" height="${baseY - 24}" fill="rgba(130,198,226,0.10)"/>
+      <rect x="${xMap(72.0)}" y="24" width="${xMap(74.0) - xMap(72.0)}" height="${baseY - 24}" fill="rgba(232,194,122,0.10)"/>
+      <line x1="${padL}" y1="${baseY}" x2="${W - padR}" y2="${baseY}" stroke="rgba(245,241,232,0.34)" stroke-width="1.2"/>
+    `;
+
+    for (let v = 64; v <= 78; v += 2) {
+      const x = xMap(v);
+      svg += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY + 7}" stroke="rgba(245,241,232,0.38)"/>`;
+      svg += `<text x="${x}" y="${baseY + 26}" fill="#b6bdc9" font-size="12.5" text-anchor="middle" font-family="IBM Plex Mono, monospace">${v}</text>`;
+    }
+    svg += `<text x="${(padL + W - padR) / 2}" y="330" fill="#838c9e" font-size="12" text-anchor="middle" font-family="IBM Plex Mono, monospace" letter-spacing="1.6">H₀ (km s⁻¹ Mpc⁻¹)</text>`;
+
+    for (const r of rows) {
+      const cx = xMap(r.val), x1 = xMap(r.val - r.err), x2 = xMap(r.val + r.err);
+      svg += `<text x="${padL - 22}" y="${r.y + 5}" fill="#f5f1e8" font-size="15" text-anchor="end" font-family="Outfit, sans-serif">${r.label}</text>`;
+      svg += `<line x1="${x1}" y1="${r.y}" x2="${x2}" y2="${r.y}" stroke="${r.col}" stroke-width="2.4"/>`;
+      svg += `<line x1="${x1}" y1="${r.y - 6}" x2="${x1}" y2="${r.y + 6}" stroke="${r.col}" stroke-width="1.5"/>`;
+      svg += `<line x1="${x2}" y1="${r.y - 6}" x2="${x2}" y2="${r.y + 6}" stroke="${r.col}" stroke-width="1.5"/>`;
+      svg += `<circle cx="${cx}" cy="${r.y}" r="5" fill="#fffdf8" stroke="${r.col}" stroke-width="2"/>`;
+    }
+    svgEl.innerHTML = svg;
+  })();
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>
